@@ -97,17 +97,18 @@
    }
    .sync-dot {
     display: inline-block;
-    width: 7px;
-    height: 7px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    background: var(--danger);
+    background: #16a34a;
     margin-right: 5px;
+    transition: background-color 0.2s ease;
    }
    .sync-dot.busy {
-    background: #ef4444;
+    background: #eab308;
    }
    .sync-dot.queue {
-    background: var(--danger);
+    background: #dc2626;
    }
    .btn-queue {
     background: #fee2e2;
@@ -1963,7 +1964,9 @@
     font-weight: 700 !important;
     box-shadow: 0 8px 20px rgba(220, 38, 38, 0.35) !important;
    }
-   .sync-dot, .sync-dot.busy, .sync-dot.queue { background-color: #dc2626 !important; }
+   .sync-dot { background-color: #16a34a !important; }
+   .sync-dot.busy { background-color: #eab308 !important; }
+   .sync-dot.queue { background-color: #dc2626 !important; }
 
    /* Full-screen clean PIN lock overlay (reset harian tiap tengah malam) */
    #pin-lock-overlay {
@@ -4373,7 +4376,12 @@
      await kirimKeSheet({ action: "ubah_pin", pinLama: pinLama, pinBaru: pinBaru }, true);
      showToast("PIN baru disimpan permanen.");
     }
-    await kirimKeSheet({ action: "simpan_pengaturan", pengaturan: { toko, mode_usaha: modeVal, alur_pesan: alurVal, qris_img: qrisSettingDraftDataUrl || "", rekening_list: cleanRek, produk_order: bacaProdukOrder(), kategori_order: bacaDaftarKategori(), diskon_rules: bacaAturanDiskon() } }, true);
+    const _savedOk = await kirimKeSheet({ action: "simpan_pengaturan", pengaturan: { toko, mode_usaha: modeVal, alur_pesan: alurVal, qris_img: qrisSettingDraftDataUrl || "", rekening_list: cleanRek, produk_order: bacaProdukOrder(), kategori_order: bacaDaftarKategori(), diskon_rules: bacaAturanDiskon() } }, true);
+    if (_savedOk) {
+     showToast("Pengaturan berhasil disimpan!");
+    } else {
+     showToast("Pengaturan disimpan lokal (menunggu sinkronisasi).");
+    }
     muatData(true);
    }
    function hapusPinPerangkat() { localStorage.removeItem("pos_pin"); showToast("PIN dihapus."); }
