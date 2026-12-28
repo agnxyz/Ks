@@ -2115,6 +2115,72 @@
     margin-top: 0 !important;
    }
 
+
+   /* === Custom Edits: Popup Position, Scan SKU Toggle, SKU Form === */
+   .modal-bg,
+   .modal-bg.modal-fullscreen-center,
+   #webapp-url-overlay,
+   #pin-lock-overlay {
+    align-items: flex-start !important;
+    padding-top: 28px !important;
+    overflow-y: auto !important;
+   }
+   @media (max-width: 600px) {
+    .modal-bg,
+    .modal-bg.modal-fullscreen-center,
+    #webapp-url-overlay,
+    #pin-lock-overlay {
+     padding-top: 20px !important;
+    }
+   }
+   /* Scan QR/Barcode dikontrol oleh dropdown scan-sku-aktif, bukan mode-sembako */
+   .btn-scan-barcode {
+    display: none !important;
+   }
+   body.scan-sku-aktif .btn-scan-barcode {
+    display: inline-flex !important;
+   }
+   body.scan-sku-aktif .search-box-wrap input {
+    padding-right: 12px !important;
+   }
+   .btn-scan-sku {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 44px;
+    padding: 0 14px !important;
+    white-space: nowrap;
+    flex: 0 0 auto;
+    width: auto !important;
+    margin: 0 !important;
+   }
+   body:not(.scan-sku-aktif) .btn-scan-sku {
+    display: none !important;
+   }
+   .sku-input-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+   }
+   .sku-input-row input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    margin: 0 !important;
+   }
+   .sku-badge-list {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid #bfdbfe;
+   }
   </style>
  </head>
  <body class="pin-locked">
@@ -2128,6 +2194,7 @@
     <input type="url" id="webapp-url-input" placeholder="https://script.google.com/macros/s/.../exec" onkeydown="if(event.key==='Enter'){event.preventDefault();simpanWebAppUrlPopup();}" />
     <div id="webapp-url-error" class="webapp-url-error"></div>
     <button type="button" class="btn btn-primary" id="btn-simpan-webapp-url" onclick="simpanWebAppUrlPopup()">Simpan &amp; Lanjut ke PIN</button>
+    <button type="button" class="btn btn-outline" style="margin-top:8px;width:100%;" onclick="tutupPopupWebAppUrlOffline()">Tutup (Mode Offline)</button>
    </div>
   </div>
 
@@ -2211,7 +2278,7 @@
      </div>
      <div class="search-box-wrap">
       <input type="text" id="cari-produk-kasir" placeholder="Cari nama produk..." oninput="renderProduk()" />
-      <button type="button" class="btn-scan-barcode" id="btn-scan-barcode" onclick="bukaScannerBarcode()" title="Scan Barcode / QR" aria-label="Scan Barcode atau QR">📷 Scan QR/Bar</button>
+      <button type="button" class="btn-scan-barcode" id="btn-scan-barcode" onclick="bukaScannerBarcode()" title="Scan Barcode / QR" aria-label="Scan Barcode atau QR"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>Scan</span></button>
      </div>
      <div class="kasir-grid-wrap">
       <div id="filter-kategori-kasir" class="kasir-kat-strip"></div>
@@ -2425,7 +2492,11 @@
      <div class="card-title"><span id="judul-form-produk">Tambah Produk Baru</span></div>
      <input type="hidden" id="edit-prod-id" value="" />
      <label>Nama Produk</label><input type="text" id="prod-nama" placeholder="Contoh: Es Kopi Susu" />
-     <label>Barcode / Kode SKU (Opsional untuk Scan Sembako)</label><div style="display:flex;gap:8px;align-items:center;"><input type="text" id="prod-barcode" placeholder="Contoh: 8991002104572" style="flex:1;min-width:0;" /><button type="button" class="btn btn-primary" id="btn-scan-sku-produk" onclick="bukaScannerBarcodeSku()" style="white-space:nowrap;padding:10px 14px;">Scan SKU</button></div>
+     <label>Barcode / Kode SKU (Opsional)</label>
+     <div class="sku-input-row">
+      <input type="text" id="prod-barcode" placeholder="Contoh: 8991002104572" />
+      <button type="button" class="btn btn-primary btn-scan-sku" id="btn-scan-sku-produk" onclick="bukaScannerBarcodeSku()" title="Scan Barcode / SKU" aria-label="Scan Barcode atau SKU"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>Scan</span></button>
+     </div>
      <label>Kategori Produk</label><input type="hidden" id="prod-kategori" value="Makanan" />
      <div id="prod-kategori-chips" class="kasir-style-7"></div>
      <div class="row-2">
@@ -2720,8 +2791,11 @@
        <input type="url" id="input-webapp-url" placeholder="https://script.google.com/macros/s/.../exec" />
        <button type="button" class="btn-toggle-pin" onclick="resetWebAppUrlPopup()">Reset</button>
       </div>
-      <label>PIN Keamanan Saat Ini</label>
-      <div class="pin-row"><input type="password" id="input-pin" inputmode="numeric" /><button type="button" class="btn-toggle-pin" id="btn-toggle-pin" onclick="togglePinVisibility()">Tampilkan PIN</button></div>
+      <label>Scan Barcode / QR (SKU)</label>
+      <select id="input-scan-sku-aktif">
+       <option value="aktif">Aktif</option>
+       <option value="nonaktif">Nonaktif</option>
+      </select>
    </div>
 
    <div id="subtab-cfg-qris" class="card kasir-hidden">
@@ -2851,6 +2925,24 @@
    </div>
   </div>
 
+  <!-- MODAL KONFIRMASI PIN SIMPAN PENGATURAN -->
+  <div id="modal-pin-simpan-pengaturan" class="modal-bg modal-fullscreen-center" role="dialog" aria-modal="true" aria-labelledby="pin-simpan-title">
+   <div class="modal-box" style="max-width:360px;width:100%;">
+    <div class="card-title">
+     <span id="pin-simpan-title">Konfirmasi PIN Keamanan</span>
+     <button type="button" class="btn-icon kasir-btn-x-sm btn-tutup" onclick="tutupPopupPinSimpanPengaturan()">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 12px 0;">Masukkan PIN keamanan saat ini untuk menyimpan perubahan pengaturan.</p>
+    <div class="pin-row" style="margin-bottom:12px;">
+     <input type="password" id="popup-input-pin-simpan" inputmode="numeric" autocomplete="off" placeholder="Masukkan PIN saat ini" onkeydown="if(event.key==='Enter'){event.preventDefault();konfirmasiPopupPinSimpanPengaturan();}" />
+     <button type="button" class="btn-toggle-pin" id="btn-toggle-popup-pin" onclick="togglePopupPinVisibility()">Lihat</button>
+    </div>
+    <div id="popup-pin-simpan-error" style="display:none;color:#dc2626;font-size:12px;margin-bottom:10px;font-weight:600;"></div>
+    <button type="button" class="btn btn-primary" onclick="konfirmasiPopupPinSimpanPengaturan()">Simpan Pengaturan</button>
+    <button type="button" class="btn btn-outline" style="margin-top:8px;width:100%;" onclick="tutupPopupPinSimpanPengaturan()">Batal</button>
+   </div>
+  </div>
+
   <!-- Notifikasi toast -->
   <div id="toast"></div>
   <script>
@@ -2928,6 +3020,25 @@
    const FIRST_SETUP_KEY = "pos_setup_initialized_v1";
    const BELUM_BAYAR_KEY = "pos_belum_bayar_v1";
    const MODE_USAHA_KEY = "pos_mode_usaha";
+   const SCAN_SKU_AKTIF_KEY = "pos_scan_sku_aktif";
+   function getScanSkuAktif() {
+    const v = localStorage.getItem(SCAN_SKU_AKTIF_KEY);
+    return v === "nonaktif" ? "nonaktif" : "aktif";
+   }
+   function terapkanScanSkuUI() {
+    const aktif = getScanSkuAktif() === "aktif";
+    document.body.classList.toggle("scan-sku-aktif", aktif);
+   }
+   function tutupPopupWebAppUrlOffline() {
+    const ov = document.getElementById("webapp-url-overlay");
+    if (ov) ov.style.display = "none";
+    if (!isPinUnlockedToday()) {
+     tampilkanKunciPinHarian();
+    } else {
+     document.body.classList.remove("pin-locked");
+    }
+    showToast("Mode offline aktif. URL Web App dapat diatur di Pengaturan.");
+   }
    const ALUR_PESAN_KEY = "pos_alur_pesan";
    const REKENING_LIST_KEY = "pos_rekening_list_v1";
    const DISKON_KEY = "pos_diskon_default_v1";
@@ -3894,6 +4005,7 @@
    function terapkanModeUsahaUI() {
     const isSembako = getModeUsaha() === "sembako";
     document.body.classList.toggle("mode-sembako", isSembako);
+    terapkanScanSkuUI();
     const btnAntrian = document.querySelector(".tab-btn[onclick*=\"'antrian'\"]");
     if (btnAntrian) btnAntrian.style.display = isSembako ? "none" : "";
     
@@ -4165,14 +4277,56 @@
     const alurSel = document.getElementById("input-alur-pesan"); if (alurSel) alurSel.value = getAlurPesan();
     onModeUsahaChange();
     qrisSettingDraftDataUrl = localStorage.getItem("pos_qris_img") || ""; renderQrisPreview("qris-preview-setting", qrisSettingDraftDataUrl, true);
-    const pinInput = document.getElementById("input-pin"); pinInput.type = "password"; pinInput.value = localStorage.getItem("pos_pin") || "";
+    const scanSkuSel = document.getElementById("input-scan-sku-aktif"); if (scanSkuSel) scanSkuSel.value = getScanSkuAktif();
     renderKategoriSettingList(); renderUrutanProdukSettingList();
     const tabBtn = document.getElementById("tab-btn-pengaturan"); gantiTab("pengaturan", tabBtn); gantiSubTabPengaturan("toko");
    }
    function tutupPengaturan() { tutupSemuaTabPengaturan(); const kasirBtn = document.querySelector('.tab-btn[onclick*="\'kasir\'"]'); gantiTab("kasir", kasirBtn); }
-   async function simpanPengaturan() {
+   function togglePopupPinVisibility() {
+    const i = document.getElementById("popup-input-pin-simpan");
+    const b = document.getElementById("btn-toggle-popup-pin");
+    if (!i || !b) return;
+    const show = i.type === "password";
+    i.type = show ? "text" : "password";
+    b.textContent = show ? "Sembunyi" : "Lihat";
+   }
+   function bukaPopupPinSimpanPengaturan() {
+    const m = document.getElementById("modal-pin-simpan-pengaturan");
+    const inp = document.getElementById("popup-input-pin-simpan");
+    const err = document.getElementById("popup-pin-simpan-error");
+    if (err) { err.style.display = "none"; err.textContent = ""; }
+    if (inp) { inp.value = ""; inp.type = "password"; }
+    const b = document.getElementById("btn-toggle-popup-pin"); if (b) b.textContent = "Lihat";
+    if (m) m.style.display = "flex";
+    setTimeout(() => { if (inp) inp.focus(); }, 80);
+   }
+   function tutupPopupPinSimpanPengaturan() {
+    const m = document.getElementById("modal-pin-simpan-pengaturan");
+    if (m) m.style.display = "none";
+   }
+   async function konfirmasiPopupPinSimpanPengaturan() {
+    const inp = document.getElementById("popup-input-pin-simpan");
+    const err = document.getElementById("popup-pin-simpan-error");
+    const enteredPin = String((inp && inp.value) || "").trim();
+    const savedPin = String(localStorage.getItem("pos_pin") || "").trim();
+    if (!enteredPin) {
+     if (err) { err.textContent = "PIN wajib diisi!"; err.style.display = "block"; }
+     return;
+    }
+    if (savedPin && enteredPin !== savedPin) {
+     if (err) { err.textContent = "PIN tidak sesuai!"; err.style.display = "block"; }
+     return;
+    }
+    tutupPopupPinSimpanPengaturan();
+    await simpanPengaturan(enteredPin);
+   }
+   async function simpanPengaturan(pinFromPopup) {
+    if (typeof pinFromPopup !== "string") {
+     bukaPopupPinSimpanPengaturan();
+     return;
+    }
     const toko = document.getElementById("input-toko").value.trim() || "Toko Saya", cleanRek = simpanDaftarRekening(rekeningDraftList);
-    let pin = document.getElementById("input-pin").value.trim();
+    let pin = pinFromPopup.trim();
     const pinLamaInp = document.getElementById("ubah-pin-lama");
     const pinBaruInp = document.getElementById("ubah-pin-baru");
     const pinKonfInp = document.getElementById("ubah-pin-konf");
@@ -4201,11 +4355,12 @@
     if (!pin) return showToast("PIN wajib diisi!");
     localStorage.setItem("pos_toko", toko);
     const modeVal = document.getElementById("input-mode-usaha")?.value || "kuliner"; localStorage.setItem(MODE_USAHA_KEY, modeVal);
+    const scanSkuVal = document.getElementById("input-scan-sku-aktif")?.value === "nonaktif" ? "nonaktif" : "aktif"; localStorage.setItem(SCAN_SKU_AKTIF_KEY, scanSkuVal);
+    terapkanScanSkuUI();
     const alurVal = modeVal === "sembako" ? "bayar_dulu" : (document.getElementById("input-alur-pesan")?.value || "bayar_dulu"); localStorage.setItem(ALUR_PESAN_KEY, alurVal);
     sinkronTampilanAlurKasir();
     if (qrisSettingDraftDataUrl) { localStorage.setItem("pos_qris_img", qrisSettingDraftDataUrl); qrisTransaksiDataUrl = qrisSettingDraftDataUrl; } else { localStorage.removeItem("pos_qris_img"); qrisTransaksiDataUrl = ""; }
     localStorage.setItem("pos_pin", pin);
-    document.getElementById("input-pin").value = pin;
     document.getElementById("judul-toko").textContent = toko;
     if (pinChanged) {
      if (pinLamaInp) pinLamaInp.value = "";
@@ -4221,7 +4376,7 @@
     await kirimKeSheet({ action: "simpan_pengaturan", pengaturan: { toko, mode_usaha: modeVal, alur_pesan: alurVal, qris_img: qrisSettingDraftDataUrl || "", rekening_list: cleanRek, produk_order: bacaProdukOrder(), kategori_order: bacaDaftarKategori(), diskon_rules: bacaAturanDiskon() } }, true);
     muatData(true);
    }
-   function hapusPinPerangkat() { localStorage.removeItem("pos_pin"); document.getElementById("input-pin").value = ""; showToast("PIN dihapus."); }
+   function hapusPinPerangkat() { localStorage.removeItem("pos_pin"); showToast("PIN dihapus."); }
    async function prosesUbahPin() { await simpanPengaturan(); }
    const DEFAULT_RESET_PIN = "123456";
    function resetSemuaDataLokal(resetMasterConfig = true) {
@@ -4233,7 +4388,6 @@
      if (resetMasterConfig) { localStorage.removeItem(KATEGORI_STORAGE_KEY); localStorage.removeItem(MODE_USAHA_KEY); localStorage.removeItem(ALUR_PESAN_KEY); localStorage.removeItem("pos_toko"); }
      localStorage.setItem("pos_pin", DEFAULT_RESET_PIN);
     } catch (_) {}
-    const inpPinSetting = document.getElementById("input-pin"); if (inpPinSetting) inpPinSetting.value = DEFAULT_RESET_PIN;
     simpanCacheLokal(); renderKategoriSettingList(); renderUrutanProdukSettingList(); renderRekeningSettingList(); renderProduk(); renderDaftarStok(); renderKeranjang(); renderAntrian(); renderBelumBayarKasir(); renderDaftarTabCatat(); renderHutangTab(); renderRingkasanStat(); renderRiwayat(); renderAturanDiskon(); updateQueueButton();
    }
    async function konfirmasiResetSemuaData() {
@@ -4327,7 +4481,7 @@
     sinkronProdukOrderDenganList(); renderFilterKategoriStok();
     const c = document.getElementById("list-stok-produk"); if (!c) return;
     const listStok = produkList.filter((p) => kategoriAktifStok === "Semua" || normalisasiKategoriProduk(p.kategori) === kategoriAktifStok);
-    c.innerHTML = !listStok.length ? `<div style="font-size:13px; color:var(--muted);">Belum ada produk.</div>` : listStok.map((p) => `<div class="tx-item tx-item-clickable"><div class="tx-detail-trigger" onclick="bukaDetailProduk('${escapeHtml(p.id)}')"><div class="tx-title">${escapeHtml(p.nama)}<span class="produk-kategori" style="margin-left:6px;line-height:20px;">${escapeHtml(normalisasiKategoriProduk(p.kategori))}</span></div><div class="tx-meta">Jual: ${formatRp(p.harga)} | Modal: ${formatRp(p.modal)} | <b>Stok: ${p.stok}</b></div></div></div>`).join("");
+    c.innerHTML = !listStok.length ? `<div style="font-size:13px; color:var(--muted);">Belum ada produk.</div>` : listStok.map((p) => `<div class="tx-item tx-item-clickable"><div class="tx-detail-trigger" onclick="bukaDetailProduk('${escapeHtml(p.id)}')"><div class="tx-title">${escapeHtml(p.nama)}<span class="produk-kategori" style="margin-left:6px;line-height:20px;">${escapeHtml(normalisasiKategoriProduk(p.kategori))}</span></div><div class="tx-meta">${(p.barcode || p.sku) ? `SKU: <b>${escapeHtml(p.barcode || p.sku)}</b> | ` : ""}Jual: ${formatRp(p.harga)} | Modal: ${formatRp(p.modal)} | <b>Stok: ${p.stok}</b></div></div></div>`).join("");
    }
 
    function mulaiHoldProduk(event, id) { _holdProdukTriggered = false; clearTimeout(_holdProdukTimer); _holdProdukTimer = setTimeout(() => { _holdProdukTriggered = true; _holdProdukSuppressClickUntil = Date.now() + 500; bukaDetailProduk(id); }, 700); }
