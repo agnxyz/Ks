@@ -2877,6 +2877,15 @@
     if (!s || s.indexOf("TEMPEL_URL_") === 0) return false;
     return /^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec/i.test(s) || /^https?:\/\/.+/i.test(s);
    }
+   function pastikanPopupWebAppUrlJikaKosong() {
+    const currentUrl = getWebAppUrl_();
+    WEB_APP_URL = currentUrl;
+    if (!isValidWebAppUrl_(currentUrl)) {
+     tampilkanPopupWebAppUrl();
+     return true;
+    }
+    return false;
+   }
    function getWebAppUrl_() {
     try {
      const saved = String(localStorage.getItem(WEB_APP_URL_KEY) || "").trim();
@@ -2891,7 +2900,8 @@
     const inp = document.getElementById("webapp-url-input");
     const err = document.getElementById("webapp-url-error");
     const pinOv = document.getElementById("pin-lock-overlay");
-    if (pinOv) pinOv.style.display = "none";
+    if (pinOv) { pinOv.style.display = "none"; pinOv.classList.remove("active"); }
+    if (ov) { ov.style.display = "flex"; ov.style.visibility = "visible"; ov.style.opacity = "1"; }
     if (ov) ov.style.display = "flex";
     document.body.classList.add("pin-locked");
     if (inp) {
@@ -5616,8 +5626,8 @@
     };
 
     const sess = getDailyPinSession_();
-    if (!isValidWebAppUrl_(getWebAppUrl_())) {
-     tampilkanPopupWebAppUrl();
+    if (pastasikanPopupWebAppUrlJikaKosong()) {
+     return;
     } else if (isPinUnlockedToday() || (sess && sess.verified)) {
      const savedPin = String(localStorage.getItem("pos_pin") || "").trim();
      if (savedPin) {
@@ -5632,6 +5642,7 @@
 
     document.addEventListener("visibilitychange", () => {
      if (!document.hidden) {
+      if (pastasikanPopupWebAppUrlJikaKosong()) return;
       const curSess = getDailyPinSession_();
       if (!isPinUnlockedToday() && !(curSess && curSess.verified)) {
        setPinLockOverlayVisible_(true);
