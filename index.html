@@ -1717,7 +1717,7 @@
     letter-spacing: 0.01em;
     box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
     cursor: pointer;
-    display: none;
+    display: inline-flex;
     align-items: center;
     gap: 5px;
     line-height: 1.1;
@@ -1743,12 +1743,7 @@
    body.sku-off .search-box-wrap input {
     padding-right: 12px !important;
    }
-   body.mode-sembako .btn-scan-barcode {
-    display: inline-flex;
-   }
-   body.mode-sembako .search-box-wrap input {
-    padding-right: 108px;
-   }
+   
    .scanner-video-wrap {
     position: relative;
     width: 100%;
@@ -2877,15 +2872,6 @@
     if (!s || s.indexOf("TEMPEL_URL_") === 0) return false;
     return /^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec/i.test(s) || /^https?:\/\/.+/i.test(s);
    }
-   function pastikanPopupWebAppUrlJikaKosong() {
-    const currentUrl = getWebAppUrl_();
-    WEB_APP_URL = currentUrl;
-    if (!isValidWebAppUrl_(currentUrl)) {
-     tampilkanPopupWebAppUrl();
-     return true;
-    }
-    return false;
-   }
    function getWebAppUrl_() {
     try {
      const saved = String(localStorage.getItem(WEB_APP_URL_KEY) || "").trim();
@@ -2896,12 +2882,16 @@
    let WEB_APP_URL = getWebAppUrl_();
 
    function tampilkanPopupWebAppUrl(pesanError = "") {
+    try {
+     const ovLock = document.getElementById("pin-lock-overlay");
+     if (ovLock) ovLock.style.display = "none";
+     document.body.classList.remove("pin-locked");
+    } catch (_) {}
     const ov = document.getElementById("webapp-url-overlay");
     const inp = document.getElementById("webapp-url-input");
     const err = document.getElementById("webapp-url-error");
     const pinOv = document.getElementById("pin-lock-overlay");
-    if (pinOv) { pinOv.style.display = "none"; pinOv.classList.remove("active"); }
-    if (ov) { ov.style.display = "flex"; ov.style.visibility = "visible"; ov.style.opacity = "1"; }
+    if (pinOv) pinOv.style.display = "none";
     if (ov) ov.style.display = "flex";
     document.body.classList.add("pin-locked");
     if (inp) {
@@ -3921,6 +3911,10 @@
    function terapkanSkuUI() {
     const aktif = isSkuEnabled();
     document.body.classList.toggle("sku-off", !aktif);
+    const scanBtn = document.getElementById("btn-scan-barcode");
+    if (scanBtn) scanBtn.style.display = aktif ? "inline-flex" : "none";
+    const searchInp = document.querySelector(".search-box-wrap input");
+    if (searchInp) searchInp.style.paddingRight = aktif ? "108px" : "12px";
     const sel = document.getElementById("input-sku-enabled");
     if (sel) sel.value = aktif ? "on" : "off";
    }
@@ -5214,8 +5208,9 @@
    }
 
    window.addEventListener("DOMContentLoaded", () => {
+    terapkanSkuUI();
     jadwalkanResetPinTengahMalam();
-    if (!isValidWebAppUrl_(getWebAppUrl_())) { tampilkanPopupWebAppUrl(); } else if (!isPinUnlockedToday()) { tampilkanKunciPinHarian(); }
+    if (!isValidWebAppUrl_(getWebAppUrl_())) { tampilkanPopupWebAppUrl("URL Web App belum terpasang. Masukkan URL Web App untuk melanjutkan."); } else if (!isPinUnlockedToday()) { tampilkanKunciPinHarian(); }
     const savedToko = localStorage.getItem("pos_toko"); if (savedToko) document.getElementById("judul-toko").textContent = savedToko;
     qrisTransaksiDataUrl = localStorage.getItem("pos_qris_img") || "";
     antrianMasak = bacaAntrianMasak(); belumBayarList = bacaBelumBayar(); riwayatAntrian = bacaRiwayatAntrian(); bacaAturanDiskon();
@@ -5461,7 +5456,7 @@
    (function initHardwareScannerListener() {
     let buf = "", lastKeyTime = 0;
     document.addEventListener("keydown", (ev) => {
-     if (!isSkuEnabled() || getModeUsaha() !== "sembako") return;
+     if (!isSkuEnabled()) return;
      const tabKasirActive = document.getElementById("tab-kasir")?.classList.contains("active");
      if (!tabKasirActive) return;
      const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : "";
@@ -5626,8 +5621,8 @@
     };
 
     const sess = getDailyPinSession_();
-    if (pastasikanPopupWebAppUrlJikaKosong()) {
-     return;
+    if (!isValidWebAppUrl_(getWebAppUrl_())) {
+     tampilkanPopupWebAppUrl();
     } else if (isPinUnlockedToday() || (sess && sess.verified)) {
      const savedPin = String(localStorage.getItem("pos_pin") || "").trim();
      if (savedPin) {
@@ -5642,7 +5637,6 @@
 
     document.addEventListener("visibilitychange", () => {
      if (!document.hidden) {
-      if (pastasikanPopupWebAppUrlJikaKosong()) return;
       const curSess = getDailyPinSession_();
       if (!isPinUnlockedToday() && !(curSess && curSess.verified)) {
        setPinLockOverlayVisible_(true);
