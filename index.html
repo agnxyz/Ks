@@ -2049,7 +2049,7 @@
     width: 100vw;
     height: 100vh;
     background: rgba(15, 23, 42, 0.86);
-    z-index: 100000;
+    z-index: 10000;
     display: none;
     align-items: center;
     justify-content: center;
@@ -2125,11 +2125,14 @@
    <div class="webapp-url-card">
     <div class="webapp-url-badge">Konfigurasi Awal • Wajib</div>
     <div class="webapp-url-title" id="webapp-url-title">URL Web App Belum Terpasang</div>
-    <div class="webapp-url-sub">Masukkan URL Google Apps Script Web App (<code>https://script.google.com/macros/s/.../exec</code>) terlebih dahulu sebelum memasukkan PIN.</div>
+    <div class="webapp-url-sub">Masukkan URL Google Apps Script Web App (<code>https://script.google.com/macros/s/.../exec</code>) untuk sinkronisasi online, atau tekan <b>Tutup</b> untuk melanjutkan secara offline.</div>
     <label for="webapp-url-input" class="kasir-mt-0">URL Web App</label>
     <input type="url" id="webapp-url-input" placeholder="https://script.google.com/macros/s/.../exec" onkeydown="if(event.key==='Enter'){event.preventDefault();simpanWebAppUrlPopup();}" />
     <div id="webapp-url-error" class="webapp-url-error"></div>
-    <button type="button" class="btn btn-primary" id="btn-simpan-webapp-url" onclick="simpanWebAppUrlPopup()">Simpan &amp; Lanjut ke PIN</button>
+    <div style="display:flex; gap:8px; margin-top:10px;">
+     <button type="button" class="btn btn-primary" id="btn-simpan-webapp-url" onclick="simpanWebAppUrlPopup()" style="flex:1;">Simpan &amp; Lanjut ke PIN</button>
+     <button type="button" class="btn btn-outline" id="btn-tutup-webapp-url" onclick="tutupPopupWebAppUrlOffline()" style="flex:0 0 auto; width:auto; padding:0 16px;">Tutup</button>
+    </div>
    </div>
   </div>
 
@@ -2892,7 +2895,7 @@
     const err = document.getElementById("webapp-url-error");
     const pinOv = document.getElementById("pin-lock-overlay");
     if (pinOv) pinOv.style.display = "none";
-    if (ov) ov.style.setProperty("display", "flex", "important");
+    if (ov) ov.style.display = "flex";
     document.body.classList.add("pin-locked");
     if (inp) {
      inp.value = getWebAppUrl_() || "";
@@ -2922,6 +2925,15 @@
      document.body.classList.remove("pin-locked");
      muatData(true);
     }
+   }
+
+   function tutupPopupWebAppUrlOffline() {
+    const ov = document.getElementById("webapp-url-overlay");
+    if (ov) ov.style.display = "none";
+    document.body.classList.remove("pin-locked");
+    if (typeof setSyncStatus === "function") setSyncStatus("offline", "Mode Offline");
+    if (typeof setSyncIndicator === "function") setSyncIndicator("queue", "Mode Offline (URL belum diisi)");
+    if (typeof showToast === "function") showToast("Melanjutkan dalam mode offline.");
    }
 
    function resetWebAppUrlPopup() {
@@ -5119,10 +5131,6 @@
    }
 
    function tampilkanKunciPinHarian(pesanError = "") {
-    if (!isValidWebAppUrl_(getWebAppUrl_())) {
-     tampilkanPopupWebAppUrl("URL Web App belum terpasang. Masukkan URL Web App untuk melanjutkan.");
-     return;
-    }
     const overlay = document.getElementById("pin-lock-overlay");
     const dateEl = document.getElementById("pin-lock-date");
     const inp = document.getElementById("pin-lock-input");
@@ -5211,22 +5219,10 @@
     }, 30000);
    }
 
-   function pastikanPopupWebAppUrlJikaKosong_() {
-    if (!isValidWebAppUrl_(getWebAppUrl_())) {
-     tampilkanPopupWebAppUrl("URL Web App belum terpasang. Masukkan URL Web App untuk melanjutkan.");
-     return true;
-    }
-    return false;
-   }
-
-   window.addEventListener("pageshow", () => {
-    pastikanPopupWebAppUrlJikaKosong_();
-   });
-
    window.addEventListener("DOMContentLoaded", () => {
     terapkanSkuUI();
     jadwalkanResetPinTengahMalam();
-    if (!pastikanPopupWebAppUrlJikaKosong_() && !isPinUnlockedToday()) { tampilkanKunciPinHarian(); }
+    if (!isValidWebAppUrl_(getWebAppUrl_())) { tampilkanPopupWebAppUrl("URL Web App belum terpasang. Masukkan URL Web App untuk melanjutkan."); } else if (!isPinUnlockedToday()) { tampilkanKunciPinHarian(); }
     const savedToko = localStorage.getItem("pos_toko"); if (savedToko) document.getElementById("judul-toko").textContent = savedToko;
     qrisTransaksiDataUrl = localStorage.getItem("pos_qris_img") || "";
     antrianMasak = bacaAntrianMasak(); belumBayarList = bacaBelumBayar(); riwayatAntrian = bacaRiwayatAntrian(); bacaAturanDiskon();
