@@ -2486,9 +2486,10 @@
   </div>
   <!-- TAB 6: PRODUK & STOK -->
   <div id="tab-produk" class="section">
-   <div class="subtab-bar">
+   <div class="subtab-bar" style="grid-template-columns:repeat(3,1fr);">
     <button type="button" class="subtab-btn active" id="btn-subtab-tambah-produk" onclick="gantiSubTabProduk('tambah')">Tambah Produk</button>
     <button type="button" class="subtab-btn" id="btn-subtab-diskon" onclick="gantiSubTabProduk('diskon')">Pengaturan Diskon</button>
+    <button type="button" class="subtab-btn" id="btn-subtab-urutan" onclick="gantiSubTabProduk('urutan')">Urutan Produk</button>
    </div>
    <div id="subtab-produk-tambah">
     <div class="card">
@@ -2612,6 +2613,23 @@
     </div>
    </div>
   </div>
+
+   <div id="subtab-produk-urutan" class="kasir-hidden">
+    <div class="card">
+    <div class="card-title">Urutan Kategori &amp; Produk</div>
+    <label class="kasir-mt-0">Tambah Kategori Baru</label>
+      <div class="kasir-row-gap-sm">
+       <input type="text" id="input-kategori-baru" placeholder="Contoh: Minuman, Makanan" class="kasir-input-flex" onkeydown="if(event.key==='Enter'){event.preventDefault();tambahKategoriSetting();}" />
+       <button type="button" class="btn btn-primary kasir-btn-add-sm" onclick="tambahKategoriSetting()">Tambah</button>
+      </div>
+      <div class="kasir-cat-toolbar">
+       <span class="kasir-cat-label">Kategori &amp; Produk di Bawahnya</span>
+       <button type="button" class="btn-icon kasir-btn-sort-sm" onclick="urutkanSemuaProdukDalamKategoriAZ()">Urutkan Produk A–Z</button>
+      </div>
+      <div id="list-kategori-setting"></div>
+      <div id="list-urutan-produk-setting" class="kasir-hidden"></div>
+   </div>
+   </div>
 
   <!-- MODAL POPUP KERANJANG BELANJA -->
   <div id="modal-keranjang" class="modal-bg modal-cart-popup">
@@ -2775,9 +2793,7 @@
   <div id="tab-pengaturan" class="section">
    <div class="pengaturan-subtabs-bar" id="pengaturan-subtabs">
     <button type="button" class="pengaturan-subtab-btn active" id="btn-cfg-toko" onclick="gantiSubTabPengaturan('toko')">Toko &amp; Alur</button>
-    <button type="button" class="pengaturan-subtab-btn" id="btn-cfg-qris" onclick="gantiSubTabPengaturan('qris')">QRIS</button>
-    <button type="button" class="pengaturan-subtab-btn" id="btn-cfg-rekening" onclick="gantiSubTabPengaturan('rekening')">Rekening</button>
-    <button type="button" class="pengaturan-subtab-btn" id="btn-cfg-urutan" onclick="gantiSubTabPengaturan('urutan')">Urutan Produk</button>
+    <button type="button" class="pengaturan-subtab-btn" id="btn-cfg-pembayaran" onclick="gantiSubTabPengaturan('pembayaran')">Pembayaran</button>
     <button type="button" class="pengaturan-subtab-btn" id="btn-cfg-pin" onclick="gantiSubTabPengaturan('pin')">Ubah PIN</button>
     <button type="button" class="pengaturan-subtab-btn" id="btn-cfg-reset" onclick="gantiSubTabPengaturan('reset')">Reset Data</button>
    </div>
@@ -2791,7 +2807,7 @@
       <select id="input-alur-pesan"><option value="bayar_dulu">Bayar dulu baru antri</option><option value="makan_dulu">Makan dulu baru bayar</option></select>
       <label>URL Web App Google Apps Script</label>
       <div class="pin-row">
-       <input type="url" id="input-webapp-url" placeholder="https://script.google.com/macros/s/.../exec" />
+       <input type="url" id="input-webapp-url" placeholder="https://script.google.com/macros/s/.../exec" oninput="simpanDraftWebAppUrl_(this.value)" onchange="simpanDraftWebAppUrl_(this.value)" />
        <button type="button" class="btn-toggle-pin" onclick="resetWebAppUrlPopup()">Reset</button>
       </div>
       <label>Scan Barcode / QR (SKU)</label>
@@ -2801,32 +2817,19 @@
       </select>
    </div>
 
-   <div id="subtab-cfg-qris" class="card kasir-hidden">
-    <div class="card-title">Gambar QRIS Default</div>
-    <label class="kasir-mt-0">Upload Gambar QRIS (Opsional)</label>
-      <input type="file" id="setting-qris-file" accept="image/*" onchange="handleQrisUpload(event, true)" />
-      <div id="qris-preview-setting" class="qris-preview-wrap"></div>
-   </div>
-
-   <div id="subtab-cfg-rekening" class="card kasir-hidden">
-    <div class="card-title">No Rekening</div>
-    <div id="list-rekening-setting"></div>
-      <button type="button" class="btn btn-outline kasir-mt-8" onclick="tambahBarisRekening()">+ Tambah No. Rekening</button>
-   </div>
-
-   <div id="subtab-cfg-urutan" class="card kasir-hidden">
-    <div class="card-title">Urutan Kategori &amp; Produk</div>
-    <label class="kasir-mt-0">Tambah Kategori Baru</label>
-      <div class="kasir-row-gap-sm">
-       <input type="text" id="input-kategori-baru" placeholder="Contoh: Minuman, Makanan" class="kasir-input-flex" onkeydown="if(event.key==='Enter'){event.preventDefault();tambahKategoriSetting();}" />
-       <button type="button" class="btn btn-primary kasir-btn-add-sm" onclick="tambahKategoriSetting()">Tambah</button>
-      </div>
-      <div class="kasir-cat-toolbar">
-       <span class="kasir-cat-label">Kategori &amp; Produk di Bawahnya</span>
-       <button type="button" class="btn-icon kasir-btn-sort-sm" onclick="urutkanSemuaProdukDalamKategoriAZ()">Urutkan Produk A–Z</button>
-      </div>
-      <div id="list-kategori-setting"></div>
-      <div id="list-urutan-produk-setting" class="kasir-hidden"></div>
+   <div id="subtab-cfg-pembayaran" class="card kasir-hidden">
+    <div class="card-title">Pembayaran (QRIS &amp; Rekening)</div>
+    <div style="margin-top:4px;">
+     <div class="card-title" style="margin-bottom:8px;font-size:13px;">Gambar QRIS Default</div>
+     <label class="kasir-mt-0">Upload Gambar QRIS (Opsional)</label>
+     <input type="file" id="setting-qris-file" accept="image/*" onchange="handleQrisUpload(event, true)" />
+     <div id="qris-preview-setting" class="qris-preview-wrap"></div>
+    </div>
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+     <div class="card-title" style="margin-bottom:8px;font-size:13px;">No Rekening</div>
+     <div id="list-rekening-setting"></div>
+     <button type="button" class="btn btn-outline kasir-mt-8" onclick="tambahBarisRekening()">+ Tambah No. Rekening</button>
+    </div>
    </div>
 
    <div id="subtab-cfg-pin" class="card kasir-hidden">
@@ -2963,6 +2966,30 @@
      if (isValidWebAppUrl_(saved)) return saved;
     } catch (_) {}
     return DEFAULT_WEB_APP_URL;
+   }
+   function simpanDraftWebAppUrl_(val) {
+    const s = String(val || "").trim();
+    try {
+     if (isValidWebAppUrl_(s)) {
+      localStorage.setItem(WEB_APP_URL_KEY, s);
+      WEB_APP_URL = s;
+     } else if (!s) {
+      localStorage.removeItem(WEB_APP_URL_KEY);
+      WEB_APP_URL = "";
+     } else {
+      localStorage.setItem(WEB_APP_URL_KEY, s);
+     }
+    } catch (_) {}
+   }
+   function sinkronInputWebAppUrl_() {
+    const urlInp = document.getElementById("input-webapp-url");
+    if (!urlInp) return;
+    try {
+     const raw = String(localStorage.getItem(WEB_APP_URL_KEY) || "").trim();
+     urlInp.value = raw || getWebAppUrl_() || "";
+    } catch (_) {
+     urlInp.value = getWebAppUrl_() || "";
+    }
    }
    let WEB_APP_URL = getWebAppUrl_();
 
@@ -3275,11 +3302,22 @@
    function simpanAturanDiskonLokal() { try { localStorage.setItem(DISKON_RULES_KEY, JSON.stringify(diskonRules)); } catch (_) {} }
    function gantiSubTabProduk(sub) {
     const isDiskon = sub === "diskon";
-    document.getElementById("subtab-produk-tambah").style.display = isDiskon ? "none" : "block";
-    document.getElementById("subtab-produk-diskon").style.display = isDiskon ? "block" : "none";
-    document.getElementById("btn-subtab-tambah-produk").classList.toggle("active", !isDiskon);
-    document.getElementById("btn-subtab-diskon").classList.toggle("active", isDiskon);
+    const isUrutan = sub === "urutan";
+    const isTambah = !isDiskon && !isUrutan;
+    const elTambah = document.getElementById("subtab-produk-tambah");
+    const elDiskon = document.getElementById("subtab-produk-diskon");
+    const elUrutan = document.getElementById("subtab-produk-urutan");
+    if (elTambah) elTambah.style.display = isTambah ? "block" : "none";
+    if (elDiskon) elDiskon.style.display = isDiskon ? "block" : "none";
+    if (elUrutan) elUrutan.style.display = isUrutan ? "block" : "none";
+    const btnTambah = document.getElementById("btn-subtab-tambah-produk");
+    const btnDiskon = document.getElementById("btn-subtab-diskon");
+    const btnUrutan = document.getElementById("btn-subtab-urutan");
+    if (btnTambah) btnTambah.classList.toggle("active", isTambah);
+    if (btnDiskon) btnDiskon.classList.toggle("active", isDiskon);
+    if (btnUrutan) btnUrutan.classList.toggle("active", isUrutan);
     if (isDiskon) { populateDiskonProdukSelect(); renderAturanDiskon(); }
+    else if (isUrutan) { renderKategoriSettingList(); renderUrutanProdukSettingList(); }
     else if (typeof renderSelectKategoriProduk === "function") renderSelectKategoriProduk();
    }
    function populateDiskonProdukSelect() {
@@ -3957,7 +3995,7 @@
    function terapkanDataKeUI(data) {
     if (data.pengaturan && typeof data.pengaturan === "object") {
      const p = data.pengaturan;
-     if (p.toko) { localStorage.setItem("pos_toko", p.toko); const j = document.getElementById("judul-toko"); if (j) j.textContent = p.toko; }
+     if (p.toko) { localStorage.setItem("pos_toko", p.toko); const j = document.getElementById("judul-toko"); if (j) j.textContent = p.toko; const it = document.getElementById("input-toko"); if (it) it.value = p.toko; }
      if (p.alur_pesan === "makan_dulu" || p.alur_pesan === "bayar_dulu") { localStorage.setItem(ALUR_PESAN_KEY, p.alur_pesan); sinkronTampilanAlurKasir(); }
      if (p.mode_usaha === "sembako" || p.mode_usaha === "kuliner") { localStorage.setItem(MODE_USAHA_KEY, p.mode_usaha); terapkanModeUsahaUI(); }
      if (p.qris_img) { localStorage.setItem("pos_qris_img", p.qris_img); qrisTransaksiDataUrl = p.qris_img; }
@@ -4106,6 +4144,11 @@
     if (nama === "hutang") { renderHutangTab(); muatData(false); }
     if (nama === "laporan") { gantiSubTabLaporan("ringkasan"); renderUntungPerProduk(); renderRiwayat(); muatData(false); }
     if (nama === "produk") { renderSelectKategoriProduk(); renderDaftarStok(); }
+    if (nama === "pengaturan") {
+     const inpToko = document.getElementById("input-toko");
+     if (inpToko) inpToko.value = localStorage.getItem("pos_toko") || inpToko.value || "Tokoku";
+     sinkronInputWebAppUrl_();
+    }
    }
    function toggleKolomCustom() { const b = document.getElementById("box-kolom-custom"); b.style.display = b.style.display === "none" ? "block" : "none"; }
    function setFilterCatat(f, btn) { filterCatatAktif = f; document.querySelectorAll("#filter-pills-catat .pill-btn").forEach((el) => el.classList.remove("active")); if (btn) btn.classList.add("active"); renderDaftarTabCatat(); }
@@ -4252,15 +4295,23 @@
    function resetStokAwal() { document.getElementById("prod-stok").value = ""; }
    const SETTING_PANELS = [["drop-toko", "chev-toko"], ["drop-qris", "chev-qris"], ["drop-rekening", "chev-rekening"], ["drop-kategori", "chev-kategori"], ["drop-urutan-produk", "chev-urutan-produk"], ["menu-ubah-pin-panel", "chev-pin"], ["menu-reset-panel", "chev-reset"]];
    function gantiSubTabPengaturan(tabName) {
-    const tabs = ["toko", "qris", "rekening", "urutan", "pin", "reset"];
+    if (tabName === "qris" || tabName === "rekening") tabName = "pembayaran";
+    if (tabName === "urutan") tabName = "toko";
+    const tabs = ["toko", "pembayaran", "pin", "reset"];
     tabs.forEach((t) => {
      const panel = document.getElementById("subtab-cfg-" + t);
      const btn = document.getElementById("btn-cfg-" + t);
      if (panel) panel.classList.toggle("kasir-hidden", t !== tabName);
      if (btn) btn.classList.toggle("active", t === tabName);
     });
-    if (tabName === "urutan") { renderKategoriSettingList(); renderUrutanProdukSettingList(); }
-    if (tabName === "rekening") { renderRekeningSettingList(); }
+    if (tabName === "toko") {
+     const inpToko = document.getElementById("input-toko");
+     if (inpToko && !inpToko.value.trim()) inpToko.value = localStorage.getItem("pos_toko") || "Tokoku";
+    }
+    if (tabName === "pembayaran") {
+     renderRekeningSettingList();
+     renderQrisPreview("qris-preview-setting", qrisSettingDraftDataUrl || localStorage.getItem("pos_qris_img") || "", true);
+    }
    }
    function tutupSemuaTabPengaturan() { gantiSubTabPengaturan("toko"); }
    function toggleDropSetting(panelId, chevId) {
@@ -4728,7 +4779,7 @@
      if (dupSku) {
       showToast(`SKU "${barcode}" sudah dipakai oleh "${dupSku.nama}". Silakan ganti SKU lain!`);
       const skuEl = document.getElementById("prod-barcode");
-      if (skuEl) { skuEl.focus(); skuEl.select(); }
+      if (skuEl) { skuEl.blur(); }
       return;
      }
     }
@@ -5243,7 +5294,11 @@
    window.addEventListener("DOMContentLoaded", () => {
     jadwalkanResetPinTengahMalam();
     if (!isValidWebAppUrl_(getWebAppUrl_())) { tampilkanPopupWebAppUrl(); } else if (!isPinUnlockedToday()) { tampilkanKunciPinHarian(); }
-    const savedToko = localStorage.getItem("pos_toko"); if (savedToko) document.getElementById("judul-toko").textContent = savedToko;
+    sinkronInputWebAppUrl_();
+    const savedToko = localStorage.getItem("pos_toko") || "Tokoku";
+    document.getElementById("judul-toko").textContent = savedToko;
+    const initInpToko = document.getElementById("input-toko");
+    if (initInpToko) initInpToko.value = savedToko;
     qrisTransaksiDataUrl = localStorage.getItem("pos_qris_img") || "";
     antrianMasak = bacaAntrianMasak(); belumBayarList = bacaBelumBayar(); riwayatAntrian = bacaRiwayatAntrian(); bacaAturanDiskon();
     const cached = bacaCacheLokal();
