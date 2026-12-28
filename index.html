@@ -1120,15 +1120,7 @@
 
    .search-box-wrap {
     margin-bottom: 10px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
     position: relative;
-   }
-   .search-box-wrap input {
-    flex: 1 1 auto;
-    min-width: 0;
-    margin-bottom: 0;
    }
    .search-box-wrap input {
     padding-left: 12px;
@@ -1703,12 +1695,17 @@
    }
 
 
+   .sku-input-row { display: flex; align-items: stretch; gap: 8px; margin-bottom: 10px; }
+   .sku-input-row input { flex: 1 1 auto; min-width: 0; margin-bottom: 0 !important; }
+   .btn-scan-sku-form { flex: 0 0 auto; width: auto !important; padding: 0 18px !important; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+   .produk-sku-badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; vertical-align: middle; }
+
    /* Scan Barcode / QR (Mode Toko Sembako) */
    .btn-scan-barcode {
-    position: static;
+    position: absolute;
     right: 5px;
-    
-    transform: none; flex: 0 0 auto;
+    top: 50%;
+    transform: translateY(-50%);
     background: var(--primary, #2563eb) !important;
     border: 1.5px solid #1d4ed8;
     color: #ffffff !important;
@@ -2427,7 +2424,11 @@
      <div class="card-title"><span id="judul-form-produk">Tambah Produk Baru</span></div>
      <input type="hidden" id="edit-prod-id" value="" />
      <label>Nama Produk</label><input type="text" id="prod-nama" placeholder="Contoh: Es Kopi Susu" />
-     <label>Barcode / Kode SKU (Opsional untuk Scan Sembako)</label><input type="text" id="prod-barcode" placeholder="Contoh: 8991002104572" />
+     <label>Barcode / Kode SKU (Opsional untuk Scan Sembako)</label>
+     <div class="sku-input-row">
+      <input type="text" id="prod-barcode" placeholder="Contoh: 8991002104572" />
+      <button type="button" class="btn btn-primary btn-scan-sku-form" id="btn-scan-sku-form" onclick="bukaScannerBarcodeProduk()">Scan SKU</button>
+     </div>
      <label>Kategori Produk</label><input type="hidden" id="prod-kategori" value="Makanan" />
      <div id="prod-kategori-chips" class="kasir-style-7"></div>
      <div class="row-2">
@@ -4330,7 +4331,7 @@
     sinkronProdukOrderDenganList(); renderFilterKategoriStok();
     const c = document.getElementById("list-stok-produk"); if (!c) return;
     const listStok = produkList.filter((p) => kategoriAktifStok === "Semua" || normalisasiKategoriProduk(p.kategori) === kategoriAktifStok);
-    c.innerHTML = !listStok.length ? `<div style="font-size:13px; color:var(--muted);">Belum ada produk.</div>` : listStok.map((p) => `<div class="tx-item tx-item-clickable"><div class="tx-detail-trigger" onclick="bukaDetailProduk('${escapeHtml(p.id)}')"><div class="tx-title">${escapeHtml(p.nama)}<span class="produk-kategori" style="margin-left:6px;line-height:20px;">${escapeHtml(normalisasiKategoriProduk(p.kategori))}</span></div><div class="tx-meta">Jual: ${formatRp(p.harga)} | Modal: ${formatRp(p.modal)} | <b>Stok: ${p.stok}</b></div></div></div>`).join("");
+    c.innerHTML = !listStok.length ? `<div style="font-size:13px; color:var(--muted);">Belum ada produk.</div>` : listStok.map((p) => `${(() => { const sku = String(p.barcode || p.sku || p.kode || "").trim(); const skuBadge = sku ? `<span class="produk-sku-badge">SKU: ${escapeHtml(sku)}</span>` : `<span class="produk-sku-badge">SKU: -</span>`; return `<div class="tx-item tx-item-clickable"><div class="tx-detail-trigger" onclick="bukaDetailProduk('${escapeHtml(p.id)}')"><div class="tx-title">${escapeHtml(p.nama)}<span class="produk-kategori" style="margin-left:6px;line-height:20px;">${escapeHtml(normalisasiKategoriProduk(p.kategori))}</span>${skuBadge}</div><div class="tx-meta">Jual: ${formatRp(p.harga)} | Modal: ${formatRp(p.modal)} | <b>Stok: ${p.stok}</b></div></div></div>`; })()}`).join("");
    }
 
    function mulaiHoldProduk(event, id) { _holdProdukTriggered = false; clearTimeout(_holdProdukTimer); _holdProdukTimer = setTimeout(() => { _holdProdukTriggered = true; _holdProdukSuppressClickUntil = Date.now() + 500; bukaDetailProduk(id); }, 700); }
@@ -5094,7 +5095,7 @@
    });
 
    // === SCAN BARCODE / SKU (MODE TOKO SEMBAKO) ===
-   let _scannerStream = null, _scannerRaf = null, _scannerDetector = null, _scannerTorchOn = false, _scannerBusy = false, _zxingLoaded = false;
+   let _scannerStream = null, _scannerRaf = null, _scannerDetector = null, _scannerTorchOn = false, _scannerBusy = false, _zxingLoaded = false; let _scannerTarget = "kasir";
 
    function normalisasiBarcode(val) {
     return String(val ?? "").replace(/[^a-zA-Z0-9]/g, "").trim().toLowerCase();
@@ -5115,12 +5116,27 @@
     return getModeUsaha() === "sembako";
    }
 
+   function bukaScannerBarcodeProduk() {
+    _scannerTarget = "produk";
+    bukaScannerBarcode();
+   }
+
    function prosesKodeBarcodeScan(kode) {
     const clean = String(kode || "").trim();
     if (!clean) return;
     if (_scannerBusy) return;
     _scannerBusy = true;
     setTimeout(() => { _scannerBusy = false; }, 900);
+
+    if (_scannerTarget === "produk") {
+     const inp = document.getElementById("prod-barcode");
+     if (inp) { inp.value = clean; inp.dispatchEvent(new Event("input", { bubbles: true })); }
+     _scannerTarget = "kasir";
+     tutupScannerBarcode();
+     mainkanSuaraNotif("pesanan_baru");
+     showToast(`SKU terisi: ${clean}`);
+     return;
+    }
 
     const prod = cariProdukByBarcode(clean);
     if (!prod) {
@@ -5162,8 +5178,6 @@
     });
    }
 
-   let _zxingReader = null, _scanCanvas = null, _scannerDecoding = false;
-
    async function bukaScannerBarcode() {
     const modal = document.getElementById("modal-scan-barcode");
     const statusEl = document.getElementById("scanner-status");
@@ -5175,44 +5189,18 @@
     if (modal) modal.style.display = "flex";
     if (statusEl) statusEl.textContent = "Mengaktifkan kamera...";
 
-    tutupStreamKameraSaja_();
-
     try {
      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      if (statusEl) statusEl.textContent = "Kamera tidak didukung browser/konteks ini (pastikan HTTPS). Gunakan Foto Barcode atau input kode.";
+      if (statusEl) statusEl.textContent = "Kamera tidak didukung. Gunakan scan USB atau Foto Barcode.";
       return;
      }
-
-     const constraintsList = [
-      { video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
-      { video: { facingMode: "environment" }, audio: false },
-      { video: true, audio: false }
-     ];
-
-     let stream = null, lastErr = null;
-     for (const c of constraintsList) {
-      try {
-       stream = await navigator.mediaDevices.getUserMedia(c);
-       if (stream) break;
-      } catch (err) {
-       lastErr = err;
-      }
-     }
-     if (!stream) throw lastErr || new Error("Camera unavailable");
-
-     _scannerStream = stream;
+     _scannerStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false
+     });
      const video = document.getElementById("scanner-video");
      if (video) {
-      video.setAttribute("playsinline", "");
-      video.setAttribute("webkit-playsinline", "");
-      video.muted = true;
       video.srcObject = _scannerStream;
-      await new Promise((res) => {
-       if (video.readyState >= 1) return res();
-       const onMeta = () => { video.removeEventListener("loadedmetadata", onMeta); res(); };
-       video.addEventListener("loadedmetadata", onMeta);
-       setTimeout(res, 1200);
-      });
       await video.play().catch(() => {});
      }
 
@@ -5223,67 +5211,42 @@
      }
      if (!_scannerDetector) {
       await ensureZxingLibrary();
-      if (typeof window.ZXing !== "undefined" && !_zxingReader) {
-       try { _zxingReader = new window.ZXing.BrowserMultiFormatReader(); } catch (_) { _zxingReader = null; }
-      }
      }
 
-     if (statusEl) statusEl.textContent = "Arahkan kamera ke barcode atau QR produk...";
+     if (statusEl) statusEl.textContent = "Arahkan kamera ke barcode produk...";
      loopScanFrame();
-    } catch (err) {
-     const name = (err && err.name) || "";
-     let msg = "Kamera gagal dibuka. Gunakan Foto Barcode atau input kode.";
-     if (name === "NotAllowedError" || name === "PermissionDeniedError") {
-      msg = "Izin kamera diblokir di browser/situs ini. Cek izin situs (bukan hanya izin app) & gunakan HTTPS.";
-     } else if (name === "NotReadableError" || name === "TrackStartError") {
-      msg = "Kamera sedang dipakai aplikasi lain. Tutup aplikasi kamera lain lalu coba lagi.";
-     } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
-      msg = "Kamera tidak ditemukan pada perangkat ini.";
-     }
-     if (statusEl) statusEl.textContent = msg;
+    } catch (_) {
+     if (statusEl) statusEl.textContent = "Izin kamera ditolak/tidak tersedia. Gunakan Foto Barcode atau input kode.";
     }
-   }
-
-   function tutupStreamKameraSaja_() {
-    if (_scannerRaf) { cancelAnimationFrame(_scannerRaf); _scannerRaf = null; }
-    if (_scannerStream) {
-     _scannerStream.getTracks().forEach((t) => { try { t.stop(); } catch (_) {} });
-     _scannerStream = null;
-    }
-    _scannerDetector = null;
-    _scannerDecoding = false;
    }
 
    async function loopScanFrame() {
     if (!_scannerStream) return;
     const video = document.getElementById("scanner-video");
-    if (video && video.readyState >= 2 && !_scannerDecoding) {
-     _scannerDecoding = true;
+    const statusEl = document.getElementById("scanner-status");
+    if (video && video.readyState >= 2) {
      try {
       if (_scannerDetector) {
        const barcodes = await _scannerDetector.detect(video);
        if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
-        _scannerDecoding = false;
         prosesKodeBarcodeScan(barcodes[0].rawValue);
         return;
        }
-      } else if (_zxingReader && video.videoWidth > 0 && video.videoHeight > 0) {
-       if (!_scanCanvas) _scanCanvas = document.createElement("canvas");
-       const scale = Math.min(1, 640 / video.videoWidth);
-       _scanCanvas.width = Math.max(1, Math.round(video.videoWidth * scale));
-       _scanCanvas.height = Math.max(1, Math.round(video.videoHeight * scale));
-       const ctx = _scanCanvas.getContext("2d");
-       ctx.drawImage(video, 0, 0, _scanCanvas.width, _scanCanvas.height);
-       const dataUrl = _scanCanvas.toDataURL("image/jpeg", 0.72);
-       const res = await _zxingReader.decodeFromImageUrl(dataUrl).catch(() => null);
+      } else if (typeof window.ZXing !== "undefined") {
+       const canvas = document.createElement("canvas");
+       canvas.width = video.videoWidth || 640;
+       canvas.height = video.videoHeight || 480;
+       const ctx = canvas.getContext("2d");
+       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+       const dataUrl = canvas.toDataURL("image/jpeg", 0.7);
+       const reader = new window.ZXing.BrowserMultiFormatReader();
+       const res = await reader.decodeFromImageUrl(dataUrl).catch(() => null);
        if (res && res.getText()) {
-        _scannerDecoding = false;
         prosesKodeBarcodeScan(res.getText());
         return;
        }
       }
      } catch (_) {}
-     _scannerDecoding = false;
     }
     _scannerRaf = requestAnimationFrame(loopScanFrame);
    }
@@ -5336,11 +5299,17 @@
    }
 
    function tutupScannerBarcode() {
-    tutupStreamKameraSaja_();
+    if (_scannerRaf) { cancelAnimationFrame(_scannerRaf); _scannerRaf = null; }
+    if (_scannerStream) {
+     _scannerStream.getTracks().forEach((t) => { try { t.stop(); } catch (_) {} });
+     _scannerStream = null;
+    }
+    _scannerDetector = null;
     const video = document.getElementById("scanner-video");
     if (video) video.srcObject = null;
     const modal = document.getElementById("modal-scan-barcode");
     if (modal) modal.style.display = "none";
+    _scannerTarget = "kasir";
    }
 
    // Dukungan USB / Bluetooth Barcode Scanner Keyboard Wedge saat di Tab Kasir mode Sembako
