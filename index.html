@@ -4710,6 +4710,20 @@
     const editId = document.getElementById("edit-prod-id").value.trim(), nama = document.getElementById("prod-nama").value.trim(), barcode = (document.getElementById("prod-barcode")?.value || "").trim(), kategori = normalisasiKategoriProduk(document.getElementById("prod-kategori").value || "Makanan");
     const harga = parseNominalId(document.getElementById("prod-harga").value), modal = parseNominalId(document.getElementById("prod-modal").value), stok = Math.max(0, Number(document.getElementById("prod-stok").value) || 0);
     if (!nama || harga <= 0) return showToast("Nama & harga jual wajib diisi!");
+    if (barcode) {
+     const skuNorm = barcode.toLowerCase();
+     const dupSku = produkList.find((p) => {
+      if (editId && String(p.id) === editId) return false;
+      const pSku = String(p.barcode || p.sku || "").trim().toLowerCase();
+      return pSku && pSku === skuNorm;
+     });
+     if (dupSku) {
+      showToast(`SKU "${barcode}" sudah dipakai oleh "${dupSku.nama}". Silakan ganti SKU lain!`);
+      const skuEl = document.getElementById("prod-barcode");
+      if (skuEl) { skuEl.focus(); skuEl.select(); }
+      return;
+     }
+    }
     pastikanKategoriTersimpan(kategori);
     if (editId) {
      produkList = produkList.map((p) => (String(p.id) === editId ? { ...p, nama, barcode, kategori, harga, modal, stok } : p));
