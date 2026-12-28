@@ -2834,7 +2834,7 @@
 
    <div id="subtab-cfg-pin" class="card kasir-hidden">
     <div class="card-title">Ubah PIN Keamanan</div>
-    <label class="kasir-mt-0">PIN Lama</label><input type="password" id="ubah-pin-lama" inputmode="numeric" autocomplete="off" placeholder="Masukkan PIN saat ini" />
+    
       <label>PIN Baru</label><input type="password" id="ubah-pin-baru" inputmode="numeric" autocomplete="off" placeholder="Minimal 4 angka" />
       <label>Konfirmasi PIN Baru</label><input type="password" id="ubah-pin-konf" inputmode="numeric" autocomplete="off" placeholder="Ulangi PIN baru" />
    </div>
@@ -4392,9 +4392,10 @@
     let pinChanged = false;
 
     if (wantsChangePin) {
+     const effectiveOldPin = pinLama || pin;
      const savedPin = (localStorage.getItem("pos_pin") || pin || "").toString().trim();
-     if (!pinLama) return showToast("Masukkan PIN Lama terlebih dahulu.");
-     if (savedPin && pinLama !== savedPin) return showToast("PIN Lama tidak sesuai.");
+     if (!effectiveOldPin) return showToast("Masukkan PIN saat ini di popup konfirmasi terlebih dahulu.");
+     if (savedPin && effectiveOldPin !== savedPin) return showToast("PIN saat ini tidak sesuai.");
      if (!pinBaru || pinBaru.length < 4) return showToast("PIN Baru minimal 4 karakter/angka.");
      if (pinBaru !== pinKonf) return showToast("Konfirmasi PIN Baru tidak cocok.");
      pin = pinBaru;
@@ -4425,7 +4426,7 @@
     }
     sinkronProdukOrderDenganList(); simpanCacheLokal(); renderProduk(); renderDaftarStok(); renderKeranjang(); tutupPengaturan();
     if (pinChanged) {
-     await kirimKeSheet({ action: "ubah_pin", pinLama: pinLama, pinBaru: pinBaru }, true);
+     await kirimKeSheet({ action: "ubah_pin", pinLama: (pinLama || pinFromPopup.trim()), pinBaru: pinBaru }, true);
      showToast("PIN baru disimpan permanen.");
     }
     const _savedOk = await kirimKeSheet({ action: "simpan_pengaturan", pengaturan: { toko, mode_usaha: modeVal, alur_pesan: alurVal, qris_img: qrisSettingDraftDataUrl || "", qris_drive_sync: true, rekening_list: cleanRek, produk_order: bacaProdukOrder(), kategori_order: bacaDaftarKategori(), diskon_rules: bacaAturanDiskon() } }, true);
