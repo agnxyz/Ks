@@ -4985,7 +4985,308 @@
     document.getElementById("modal-struk").style.display = "flex";
    }
    function tutupStruk() { document.getElementById("modal-struk").style.display = "none"; }
-   function downloadStrukGambar() { showToast("Struk siap dicetak/disimpan."); }
+   function downloadStrukGambar() {
+    try {
+     const data = strukTerakhir;
+     if (!data) {
+      showToast("Data struk belum tersedia.");
+      return;
+     }
+
+     const toko = String(data.toko || localStorage.getItem("pos_toko") || "Toko Saya");
+     const now = new Date();
+     const tanggal = String(data.tanggal || now.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" }));
+     const jam = String(data.jam || now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+     const atasNama = String(data.atasNama || "Umum");
+     const metode = String(data.metode || "Tunai");
+     const items = Array.isArray(data.items) ? data.items : [];
+     const subtotal = Number(data.subtotal ?? data.total ?? 0);
+     const diskonRp = Number(data.diskonRp || 0);
+     const total = Number(data.total || 0);
+     const bayar = Number(data.bayar || 0);
+     const kembali = Number(data.kembali ?? Math.max(0, bayar - total));
+     const kurangBayar = Number(data.kurangBayar || 0);
+     const qrisImgSrc = data.qrisImg || "";
+
+     const W = 520;
+     const padX = 28;
+     const innerW = W - padX * 2;
+     const lineH = 24;
+
+     // Fungsi bantu wrap teks panjang
+     const measureCtx = document.createElement("canvas").getContext("2d");
+     const wrapText = (text, maxWidth, font) => {
+      measureCtx.font = font;
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let cur = "";
+      for (let i = 0; i < words.length; i++) {
+       const test = cur ? cur + " " + words[i] : words[i];
+       if (measureCtx.measureText(test).width > maxWidth && cur) {
+        lines.push(cur);
+        cur = words[i];
+       } else {
+        cur = test;
+       }
+      }
+      if (cur) lines.push(cur);
+      return lines.length ? lines : [""];
+     };
+
+     // Hitung estimasi tinggi canvas
+     let yEst = 36;
+     yEst += wrapText(toko, innerW, "bold 24px monospace").length * 30;
+     yEst += 24; // sub header
+     yEst += 18; // divider
+     yEst += 4 * lineH; // meta (Tanggal, Jam, A/N, Metode)
+     yEst += 18; // divider
+
+     if (!items.length) {
+      yEst += lineH;
+     } else {
+      items.forEach((it) => {
+       const qtyBayar = Number(it.qtyBayar ?? it.qty ?? 1);
+       const qtyTotal = Number(it.qty ?? qtyBayar);
+       const leftLabel = `${it.nama || "Item"} x${qtyTotal}`;
+       yEst += wrapText(leftLabel, innerW - 150, "bold 16px monospace").length * 22;
+       yEst += 18; // @ harga
+       if (Number(it.gratisQty) > 0) yEst += 18;
+       yEst += 8;
+      });
+     }
+
+     yEst += 18; // divider
+     yEst += 2 * lineH; // subtotal & diskon
+     yEst += 54; // total box
+     if (metode === "Hutang") {
+      yEst += lineH;
+     } else {
+      yEst += 2 * lineH;
+      if (kurangBayar > 0) yEst += lineH;
+     }
+
+     const renderAndDownload = (qrisImageObj) => {
+      let totalH = yEst;
+      if (qrisImageObj) {
+       totalH += 210;
+      }
+      totalH += 56; // footer & bottom padding
+
+      const canvas = document.createElement("canvas");
+      const scale = 2; // Resolusi tajam (HD)
+      canvas.width = W * scale;
+      canvas.height = totalH * scale;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(scale, scale);
+
+      // Background putih
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, totalH);
+
+      // Border luar tipis
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(10, 10, W - 20, totalH - 20);
+
+      let y = 40;
+      const drawDashed = (posY) => {
+       ctx.save();
+       ctx.strokeStyle = "#334155";
+       ctx.lineWidth = 1.2;
+       ctx.setLineDash([6, 4]);
+       ctx.beginPath();
+       ctx.moveTo(padX, posY);
+       ctx.lineTo(W - padX, posY);
+       ctx.stroke();
+       ctx.restore();
+      };
+      const drawSolid = (posY, lw = 1.8) => {
+       ctx.save();
+       ctx.strokeStyle = "#0f172a";
+       ctx.lineWidth = lw;
+       ctx.beginPath();
+       ctx.moveTo(padX, posY);
+       ctx.lineTo(W - padX, posY);
+       ctx.stroke();
+       ctx.restore();
+      };
+      const drawRow = (left, right, opts = {}) => {
+       const font = opts.font || "16px monospace";
+       const color = opts.color || "#0f172a";
+       ctx.font = opts.leftFont || font;
+       ctx.fillStyle = opts.leftColor || color;
+       ctx.textAlign = "left";
+       ctx.fillText(String(left || ""), padX, y);
+       ctx.font = opts.rightFont || font;
+       ctx.fillStyle = opts.rightColor || color;
+       ctx.textAlign = "right";
+       ctx.fillText(String(right || ""), W - padX, y);
+       y += opts.step || lineH;
+      };
+
+      // Header toko
+      ctx.fillStyle = "#0f172a";
+      ctx.textAlign = "center";
+      ctx.font = "bold 24px monospace";
+      wrapText(toko, innerW, "bold 24px monospace").forEach((ln) => {
+       ctx.fillText(ln, W / 2, y);
+       y += 30;
+      });
+      ctx.fillStyle = "#475569";
+      ctx.font = "14px monospace";
+      ctx.fillText("Struk Pembayaran Resmi", W / 2, y);
+      y += 20;
+
+      drawDashed(y);
+      y += 22;
+
+      // Meta
+      drawRow("Tanggal", tanggal, { color: "#1e293b", font: "15px monospace" });
+      drawRow("Jam", jam, { color: "#1e293b", font: "15px monospace" });
+      drawRow("A/N", atasNama, { color: "#1e293b", font: "15px monospace" });
+      drawRow("Metode Bayar", metode, { color: "#0f172a", leftFont: "15px monospace", rightFont: "bold 15px monospace" });
+
+      y -= 4;
+      drawDashed(y);
+      y += 24;
+
+      // Daftar Item
+      if (!items.length) {
+       ctx.fillStyle = "#64748b";
+       ctx.font = "14px monospace";
+       ctx.textAlign = "center";
+       ctx.fillText("Tidak ada item", W / 2, y);
+       y += lineH;
+      } else {
+       items.forEach((it) => {
+        const qtyBayar = Number(it.qtyBayar ?? it.qty ?? 1);
+        const qtyTotal = Number(it.qty ?? qtyBayar);
+        const harga = Number(it.harga || 0);
+        const lineTotal = harga * qtyBayar;
+        const leftLabel = `${it.nama || "Item"} x${qtyTotal}`;
+        const wrapped = wrapText(leftLabel, innerW - 150, "bold 16px monospace");
+        wrapped.forEach((ln, idx) => {
+         ctx.textAlign = "left";
+         ctx.font = "bold 16px monospace";
+         ctx.fillStyle = "#0f172a";
+         ctx.fillText(ln, padX, y);
+         if (idx === 0) {
+          ctx.textAlign = "right";
+          ctx.font = "bold 16px monospace";
+          ctx.fillText(formatRp(lineTotal), W - padX, y);
+         }
+         y += 21;
+        });
+        ctx.textAlign = "left";
+        ctx.font = "13px monospace";
+        ctx.fillStyle = "#475569";
+        ctx.fillText(`@ ${formatRp(harga)}`, padX, y);
+        y += 18;
+        if (Number(it.gratisQty) > 0) {
+         ctx.fillStyle = "#16a34a";
+         ctx.fillText(`Bonus gratis: +${it.gratisQty}x`, padX, y);
+         y += 18;
+        }
+        y += 8;
+       });
+      }
+
+      drawDashed(y);
+      y += 24;
+
+      // Subtotal & Diskon
+      drawRow("Subtotal", formatRp(subtotal), { font: "15px monospace", color: "#1e293b" });
+      drawRow("Diskon", diskonRp > 0 ? `-${formatRp(diskonRp)}` : formatRp(0), {
+       font: diskonRp > 0 ? "bold 15px monospace" : "15px monospace",
+       color: diskonRp > 0 ? "#b91c1c" : "#1e293b"
+      });
+
+      // Box Total
+      y -= 4;
+      drawSolid(y, 2);
+      y += 28;
+      drawRow("TOTAL", formatRp(total), { font: "bold 22px monospace", color: "#0f172a", step: 14 });
+      drawSolid(y, 1.5);
+      drawSolid(y + 4, 1.5);
+      y += 28;
+
+      // Pembayaran
+      if (metode === "Hutang") {
+       drawRow("Status", "HUTANG (Belum Lunas)", { font: "bold 15px monospace", color: "#b91c1c" });
+      } else {
+       drawRow("Uang Diterima", formatRp(bayar), { font: "15px monospace", color: "#1e293b" });
+       drawRow("Kembalian", formatRp(kembali), { font: "15px monospace", color: "#1e293b" });
+       if (kurangBayar > 0) {
+        drawRow("Kurang Bayar (Hutang)", formatRp(kurangBayar), { font: "bold 15px monospace", color: "#b91c1c" });
+       }
+      }
+
+      // QRIS jika ada
+      if (qrisImageObj) {
+       y += 4;
+       drawDashed(y);
+       y += 22;
+       ctx.fillStyle = "#475569";
+       ctx.font = "13px monospace";
+       ctx.textAlign = "center";
+       ctx.fillText("Scan QRIS", W / 2, y);
+       y += 10;
+       const qrSize = 156;
+       ctx.drawImage(qrisImageObj, (W - qrSize) / 2, y, qrSize, qrSize);
+       y += qrSize + 18;
+      }
+
+      // Footer
+      y += 14;
+      ctx.fillStyle = "#475569";
+      ctx.font = "14px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("Terima kasih atas kunjungan Anda", W / 2, y);
+
+      // Unduh file PNG
+      const safeName = (atasNama || "Umum").replace(/[^a-zA-Z0-9_-]+/g, "_").slice(0, 24);
+      const tglFile = tanggal.replace(/[^0-9]/g, "") || Date.now();
+      const fileName = `Struk_${safeName}_${tglFile}.png`;
+
+      const triggerDownload = (url, isBlob) => {
+       const a = document.createElement("a");
+       a.href = url;
+       a.download = fileName;
+       a.rel = "noopener";
+       document.body.appendChild(a);
+       a.click();
+       document.body.removeChild(a);
+       if (isBlob) setTimeout(() => URL.revokeObjectURL(url), 4000);
+       showToast("Gambar struk berhasil diunduh!");
+      };
+
+      if (canvas.toBlob) {
+       canvas.toBlob((blob) => {
+        if (blob) {
+         triggerDownload(URL.createObjectURL(blob), true);
+        } else {
+         triggerDownload(canvas.toDataURL("image/png"), false);
+        }
+       }, "image/png");
+      } else {
+       triggerDownload(canvas.toDataURL("image/png"), false);
+      }
+     };
+
+     if (qrisImgSrc) {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => renderAndDownload(img);
+      img.onerror = () => renderAndDownload(null);
+      img.src = qrisImgSrc;
+     } else {
+      renderAndDownload(null);
+     }
+    } catch (err) {
+     console.error("Gagal mengunduh gambar struk:", err);
+     showToast("Gagal membuat gambar struk.");
+    }
+   }
       function batalEditCatatan() {
     const btnSimpan = document.getElementById("btn-simpan-catat");
     if (btnSimpan) {
@@ -5087,30 +5388,91 @@
     const actions = `<button type="button" class="btn btn-primary kasir-mt-0" onclick="tutupDetailListPopup();editAturanDiskon('${escapeHtml(r.id)}')">Edit</button><button type="button" class="btn-del-tx" onclick="tutupDetailListPopup();hapusAturanDiskon('${escapeHtml(r.id)}')">Hapus</button><button type="button" class="btn kasir-btn-close-modal btn-tutup" onclick="tutupDetailListPopup()">Tutup</button>`;
     bukaDetailListPopup("Detail Aturan Diskon", body, actions);
    }
-   function ubahStokCepatProduk(id, delta) {
-    const p = produkList.find((x) => String(x.id) === String(id));
+   function setModeUbahStokPopup(mode) {
+    _stokModalState.mode = mode === "kurang" ? "kurang" : "tambah";
+    const btnTambah = document.getElementById("btn-stok-mode-tambah");
+    const btnKurang = document.getElementById("btn-stok-mode-kurang");
+    const isTambah = _stokModalState.mode === "tambah";
+    if (btnTambah) {
+     btnTambah.style.background = isTambah ? "var(--success)" : "var(--bg)";
+     btnTambah.style.color = isTambah ? "#fff" : "var(--text)";
+     btnTambah.style.border = isTambah ? "none" : "1px solid var(--border)";
+    }
+    if (btnKurang) {
+     btnKurang.style.background = !isTambah ? "var(--danger)" : "var(--bg)";
+     btnKurang.style.color = !isTambah ? "#fff" : "var(--text)";
+     btnKurang.style.border = !isTambah ? "none" : "1px solid var(--border)";
+    }
+    const sign = isTambah ? "+" : "-";
+    document.querySelectorAll(".stok-chip-val").forEach((chip) => {
+     const v = chip.getAttribute("data-val");
+     if (v) chip.textContent = sign + v;
+    });
+    updatePreviewStokPopup();
+   }
+   function tambahJumlahStokPopup(n) {
+    const inp = document.getElementById("popup-ubah-stok-qty");
+    if (!inp) return;
+    inp.value = Math.max(0, (Number(inp.value) || 0) + n);
+    updatePreviewStokPopup();
+   }
+   function resetJumlahStokPopup() {
+    const inp = document.getElementById("popup-ubah-stok-qty");
+    if (inp) inp.value = "";
+    updatePreviewStokPopup();
+   }
+   function updatePreviewStokPopup() {
+    const p = produkList.find((x) => String(x.id) === String(_stokModalState.id));
+    const el = document.getElementById("popup-stok-preview");
+    if (!p || !el) return;
+    const qty = Math.max(0, Number(document.getElementById("popup-ubah-stok-qty")?.value) || 0);
+    const stokAwal = Number(p.stok) || 0;
+    const stokBaru = _stokModalState.mode === "kurang" ? Math.max(0, stokAwal - qty) : stokAwal + qty;
+    el.innerHTML = `Stok saat ini: <b>${stokAwal}</b> &rarr; Setelah disimpan: <b style="color:${_stokModalState.mode === "kurang" ? "var(--danger)" : "var(--success)"};">${stokBaru}</b>`;
+   }
+   async function simpanUbahStokPopup() {
+    const id = String(_stokModalState.id || "");
+    const p = produkList.find((x) => String(x.id) === id);
     if (!p) return;
-    const curStok = Number(p.stok) || 0;
-    const nextStok = Math.max(0, curStok + delta);
-    if (nextStok === curStok && delta < 0) return showToast("Stok sudah 0!");
-    const actualDelta = nextStok - curStok;
-    p.stok = nextStok;
+    const qty = Math.max(0, Math.floor(Number(document.getElementById("popup-ubah-stok-qty")?.value) || 0));
+    if (qty <= 0) return showToast("Masukkan jumlah stok terlebih dahulu!");
+    const stokAwal = Number(p.stok) || 0;
+    const delta = _stokModalState.mode === "kurang" ? -qty : qty;
+    const stokBaru = Math.max(0, stokAwal + delta);
+    const deltaAktual = stokBaru - stokAwal;
+    p.stok = stokBaru;
     simpanCacheLokal();
     renderProduk();
     renderDaftarStok();
     renderKeranjang();
     populateDiskonProdukSelect();
-    bukaDetailProduk(id);
-    if (typeof kirimKeSheet === "function") {
-     kirimKeSheet({ action: "restock_produk", id: p.id, tambahStok: actualDelta }, true);
-    }
-    showToast(`Stok "${p.nama}" ${actualDelta > 0 ? "+" + actualDelta : actualDelta} → ${nextStok}`);
+    tutupDetailListPopup();
+    showToast(`Stok "${p.nama}" diperbarui: ${stokAwal} → ${stokBaru}`);
+    await kirimKeSheet({ action: "restock_produk", id: p.id, tambahStok: deltaAktual }, true);
    }
    function bukaDetailProduk(id) {
     const p = produkList.find((x) => String(x.id) === String(id)); if (!p) return;
-    const safeId = escapeHtml(p.id);
-    const body = `<div class="detail-popup-meta-box"><div class="detail-popup-row"><span class="detail-popup-label">Nama</span><span class="detail-popup-val">${escapeHtml(p.nama)}</span></div>${p.barcode ? `<div class="detail-popup-row"><span class="detail-popup-label">Barcode / SKU</span><span class="detail-popup-val">${escapeHtml(p.barcode)}</span></div>` : ""}<div class="detail-popup-row"><span class="detail-popup-label">Kategori</span><span class="detail-popup-val">${escapeHtml(normalisasiKategoriProduk(p.kategori))}</span></div><div class="detail-popup-row"><span class="detail-popup-label">Harga Jual</span><span class="detail-popup-val">${formatRp(p.harga)}</span></div><div class="detail-popup-row"><span class="detail-popup-label">Modal (HPP)</span><span class="detail-popup-val">${formatRp(p.modal)}</span></div><div class="detail-popup-row"><span class="detail-popup-label">Stok</span><span class="detail-popup-val">${p.stok}</span></div></div>`;
-    const actions = `<div class="row-2" style="margin-bottom:4px;"><button type="button" class="btn btn-success kasir-mt-0" onclick="ubahStokCepatProduk('${safeId}', 1)">+ Stok</button><button type="button" class="btn kasir-mt-0" style="background:var(--danger);color:#fff;" onclick="ubahStokCepatProduk('${safeId}', -1)">- Stok</button></div><button type="button" class="btn btn-primary kasir-mt-0" onclick="tutupDetailListPopup();mulaiEditProduk('${safeId}')">Edit Produk</button><button type="button" class="btn kasir-btn-close-modal btn-tutup" onclick="tutupDetailListPopup()">Tutup</button>`;
+    _stokModalState = { id: String(p.id), nama: p.nama, mode: "tambah" };
+    const body = `<div class="detail-popup-meta-box"><div class="detail-popup-row"><span class="detail-popup-label">Nama</span><span class="detail-popup-val">${escapeHtml(p.nama)}</span></div>${p.barcode ? `<div class="detail-popup-row"><span class="detail-popup-label">Barcode / SKU</span><span class="detail-popup-val">${escapeHtml(p.barcode)}</span></div>` : ""}<div class="detail-popup-row"><span class="detail-popup-label">Kategori</span><span class="detail-popup-val">${escapeHtml(normalisasiKategoriProduk(p.kategori))}</span></div><div class="detail-popup-row"><span class="detail-popup-label">Harga Jual</span><span class="detail-popup-val">${formatRp(p.harga)}</span></div><div class="detail-popup-row"><span class="detail-popup-label">Modal (HPP)</span><span class="detail-popup-val">${formatRp(p.modal)}</span></div><div class="detail-popup-row"><span class="detail-popup-label">Stok</span><span class="detail-popup-val">${p.stok}</span></div></div>` +
+     `<div class="detail-popup-meta-box" style="margin-top:10px;">` +
+      `<div class="detail-section-title" style="margin-top:0;">Ubah Stok Cepat</div>` +
+      `<div class="row-2" style="margin-bottom:8px;">` +
+       `<button type="button" id="btn-stok-mode-tambah" class="btn kasir-btn-mode" style="background:var(--success);color:#fff;border:none;" onclick="setModeUbahStokPopup('tambah')">+ Stok</button>` +
+       `<button type="button" id="btn-stok-mode-kurang" class="btn kasir-btn-mode" style="background:var(--bg);color:var(--text);border:1px solid var(--border);" onclick="setModeUbahStokPopup('kurang')">- Stok</button>` +
+      `</div>` +
+      `<input type="number" id="popup-ubah-stok-qty" min="0" placeholder="Jumlah stok" oninput="updatePreviewStokPopup()" />` +
+      `<div class="quick-rp" style="margin-top:8px;">` +
+       `<button type="button" class="rp-chip stok-chip-val" data-val="5" onclick="tambahJumlahStokPopup(5)">+5</button>` +
+       `<button type="button" class="rp-chip stok-chip-val" data-val="10" onclick="tambahJumlahStokPopup(10)">+10</button>` +
+       `<button type="button" class="rp-chip stok-chip-val" data-val="20" onclick="tambahJumlahStokPopup(20)">+20</button>` +
+       `<button type="button" class="rp-chip stok-chip-val" data-val="50" onclick="tambahJumlahStokPopup(50)">+50</button>` +
+       `<button type="button" class="rp-chip stok-chip-val" data-val="100" onclick="tambahJumlahStokPopup(100)">+100</button>` +
+       `<button type="button" class="rp-chip clear" onclick="resetJumlahStokPopup()">Reset</button>` +
+      `</div>` +
+      `<div id="popup-stok-preview" class="cicil-meta" style="margin-top:8px;">Stok saat ini: <b>${p.stok}</b> &rarr; Setelah disimpan: <b style="color:var(--success);">${p.stok}</b></div>` +
+      `<button type="button" class="btn btn-success kasir-mt-8" style="min-height:46px;padding:10px 16px;font-size:15px;" onclick="simpanUbahStokPopup()">Simpan</button>` +
+     `</div>`;
+    const actions = `<button type="button" class="btn btn-primary kasir-mt-0" onclick="tutupDetailListPopup();mulaiEditProduk('${escapeHtml(p.id)}')">Edit Produk</button><button type="button" class="btn kasir-btn-close-modal btn-tutup" onclick="tutupDetailListPopup()">Tutup</button>`;
     bukaDetailListPopup("Detail Produk", body, actions);
    }
    function getJudulDetailTransaksi(tx, info) {
