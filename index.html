@@ -2767,6 +2767,10 @@
       </div>
       <div id="list-kategori-setting"></div>
       <div id="list-urutan-produk-setting" class="kasir-hidden"></div>
+      <div class="kasir-row-gap-md kasir-mt-10" id="urutan-actions-bar">
+       <button type="button" class="btn btn-primary kasir-mt-0" id="btn-simpan-urutan" onclick="simpanUrutanProdukDanKategori()">Simpan</button>
+       <button type="button" class="btn kasir-btn-cancel btn-batal kasir-mt-0" id="btn-batal-urutan" onclick="batalUrutanProdukDanKategori()">Batal</button>
+      </div>
    </div>
    </div>
 
@@ -3315,6 +3319,61 @@
    }
    function renderUrutanProdukSettingList() { renderKategoriSettingList(); }
 
+   let _urutanSnapshot = null;
+   function simpanSnapshotUrutan() {
+    _urutanSnapshot = {
+     produkOrder: bacaProdukOrder().slice(),
+     kategoriOrder: bacaDaftarKategori().slice()
+    };
+   }
+   function simpanUrutanProdukDanKategori() {
+    const prodOrder = bacaProdukOrder();
+    const katOrder = bacaDaftarKategori();
+    simpanProdukOrder(prodOrder);
+    simpanDaftarKategori(katOrder);
+    produkList = terapkanUrutanProduk(produkList);
+    simpanCacheLokal();
+    renderKategoriSettingList();
+    renderSelectKategoriProduk();
+    renderFilterKategoriKasir();
+    renderFilterKategoriStok();
+    renderProduk();
+    renderDaftarStok();
+    renderKeranjang();
+    populateDiskonProdukSelect();
+    _urutanSnapshot = { produkOrder: prodOrder.slice(), kategoriOrder: katOrder.slice() };
+    if (typeof kirimKeSheet === "function") {
+     kirimKeSheet({ action: "simpan_kategori", kategori: katOrder }, true);
+     kirimKeSheet({
+      action: "simpan_pengaturan",
+      pengaturan: {
+       produk_order: prodOrder,
+       kategori_order: katOrder
+      }
+     }, true);
+    }
+    showToast("Urutan produk & kategori berhasil disimpan!");
+   }
+   function batalUrutanProdukDanKategori() {
+    if (_urutanSnapshot) {
+     simpanProdukOrder(_urutanSnapshot.produkOrder);
+     simpanDaftarKategori(_urutanSnapshot.kategoriOrder);
+     produkList = terapkanUrutanProduk(produkList);
+     simpanCacheLokal();
+     renderKategoriSettingList();
+     renderSelectKategoriProduk();
+     renderFilterKategoriKasir();
+     renderFilterKategoriStok();
+     renderProduk();
+     renderDaftarStok();
+     renderKeranjang();
+     populateDiskonProdukSelect();
+     showToast("Perubahan urutan dibatalkan.");
+    } else {
+     showToast("Tidak ada perubahan urutan untuk dibatalkan.");
+    }
+   }
+
    function bacaDaftarKategori() {
     let list = [];
     try { const raw = JSON.parse(localStorage.getItem(KATEGORI_STORAGE_KEY) || "[]"); if (Array.isArray(raw)) list = raw; } catch (_) {}
@@ -3456,7 +3515,7 @@
     if (btnDiskon) btnDiskon.classList.toggle("active", isDiskon);
     if (btnUrutan) btnUrutan.classList.toggle("active", isUrutan);
     if (isDiskon) { populateDiskonProdukSelect(); renderAturanDiskon(); }
-    else if (isUrutan) { renderKategoriSettingList(); renderUrutanProdukSettingList(); }
+    else if (isUrutan) { simpanSnapshotUrutan(); renderKategoriSettingList(); renderUrutanProdukSettingList(); }
     else if (typeof renderSelectKategoriProduk === "function") renderSelectKategoriProduk();
    }
    function populateDiskonProdukSelect() {
@@ -5028,10 +5087,30 @@
     const actions = `<button type="button" class="btn btn-primary kasir-mt-0" onclick="tutupDetailListPopup();editAturanDiskon('${escapeHtml(r.id)}')">Edit</button><button type="button" class="btn-del-tx" onclick="tutupDetailListPopup();hapusAturanDiskon('${escapeHtml(r.id)}')">Hapus</button><button type="button" class="btn kasir-btn-close-modal btn-tutup" onclick="tutupDetailListPopup()">Tutup</button>`;
     bukaDetailListPopup("Detail Aturan Diskon", body, actions);
    }
+   function ubahStokCepatProduk(id, delta) {
+    const p = produkList.find((x) => String(x.id) === String(id));
+    if (!p) return;
+    const curStok = Number(p.stok) || 0;
+    const nextStok = Math.max(0, curStok + delta);
+    if (nextStok === curStok && delta < 0) return showToast("Stok sudah 0!");
+    const actualDelta = nextStok - curStok;
+    p.stok = nextStok;
+    simpanCacheLokal();
+    renderProduk();
+    renderDaftarStok();
+    renderKeranjang();
+    populateDiskonProdukSelect();
+    bukaDetailProduk(id);
+    if (typeof kirimKeSheet === "function") {
+     kirimKeSheet({ action: "restock_produk", id: p.id, tambahStok: actualDelta }, true);
+    }
+    showToast(`Stok "${p.nama}" ${actualDelta > 0 ? "+" + actualDelta : actualDelta} → ${nextStok}`);
+   }
    function bukaDetailProduk(id) {
     const p = produkList.find((x) => String(x.id) === String(id)); if (!p) return;
+    const safeId = escapeHtml(p.id);
     const body = `<div class="detail-popup-meta-box"><div class="detail-popup-row"><span class="detail-popup-label">Nama</span><span class="detail-popup-val">${escapeHtml(p.nama)}</span></div>${p.barcode ? `<div class="detail-popup-row"><span class="detail-popup-label">Barcode / SKU</span><span class="detail-popup-val">${escapeHtml(p.barcode)}</span></div>` : ""}<div class="detail-popup-row"><span class="detail-popup-label">Kategori</span><span class="detail-popup-val">${escapeHtml(normalisasiKategoriProduk(p.kategori))}</span></div><div class="detail-popup-row"><span class="detail-popup-label">Harga Jual</span><span class="detail-popup-val">${formatRp(p.harga)}</span></div><div class="detail-popup-row"><span class="detail-popup-label">Modal (HPP)</span><span class="detail-popup-val">${formatRp(p.modal)}</span></div><div class="detail-popup-row"><span class="detail-popup-label">Stok</span><span class="detail-popup-val">${p.stok}</span></div></div>`;
-    const actions = `<button type="button" class="btn btn-primary kasir-mt-0" onclick="tutupDetailListPopup();mulaiEditProduk('${escapeHtml(p.id)}')">Edit Produk</button><button type="button" class="btn kasir-btn-close-modal btn-tutup" onclick="tutupDetailListPopup()">Tutup</button>`;
+    const actions = `<div class="row-2" style="margin-bottom:4px;"><button type="button" class="btn btn-success kasir-mt-0" onclick="ubahStokCepatProduk('${safeId}', 1)">+ Stok</button><button type="button" class="btn kasir-mt-0" style="background:var(--danger);color:#fff;" onclick="ubahStokCepatProduk('${safeId}', -1)">- Stok</button></div><button type="button" class="btn btn-primary kasir-mt-0" onclick="tutupDetailListPopup();mulaiEditProduk('${safeId}')">Edit Produk</button><button type="button" class="btn kasir-btn-close-modal btn-tutup" onclick="tutupDetailListPopup()">Tutup</button>`;
     bukaDetailListPopup("Detail Produk", body, actions);
    }
    function getJudulDetailTransaksi(tx, info) {
