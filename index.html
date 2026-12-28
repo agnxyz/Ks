@@ -2049,7 +2049,7 @@
     width: 100vw;
     height: 100vh;
     background: rgba(15, 23, 42, 0.86);
-    z-index: 10000;
+    z-index: 100000;
     display: none;
     align-items: center;
     justify-content: center;
@@ -2892,7 +2892,7 @@
     const err = document.getElementById("webapp-url-error");
     const pinOv = document.getElementById("pin-lock-overlay");
     if (pinOv) pinOv.style.display = "none";
-    if (ov) ov.style.display = "flex";
+    if (ov) ov.style.setProperty("display", "flex", "important");
     document.body.classList.add("pin-locked");
     if (inp) {
      inp.value = getWebAppUrl_() || "";
@@ -5119,6 +5119,10 @@
    }
 
    function tampilkanKunciPinHarian(pesanError = "") {
+    if (!isValidWebAppUrl_(getWebAppUrl_())) {
+     tampilkanPopupWebAppUrl("URL Web App belum terpasang. Masukkan URL Web App untuk melanjutkan.");
+     return;
+    }
     const overlay = document.getElementById("pin-lock-overlay");
     const dateEl = document.getElementById("pin-lock-date");
     const inp = document.getElementById("pin-lock-input");
@@ -5207,10 +5211,22 @@
     }, 30000);
    }
 
+   function pastikanPopupWebAppUrlJikaKosong_() {
+    if (!isValidWebAppUrl_(getWebAppUrl_())) {
+     tampilkanPopupWebAppUrl("URL Web App belum terpasang. Masukkan URL Web App untuk melanjutkan.");
+     return true;
+    }
+    return false;
+   }
+
+   window.addEventListener("pageshow", () => {
+    pastikanPopupWebAppUrlJikaKosong_();
+   });
+
    window.addEventListener("DOMContentLoaded", () => {
     terapkanSkuUI();
     jadwalkanResetPinTengahMalam();
-    if (!isValidWebAppUrl_(getWebAppUrl_())) { tampilkanPopupWebAppUrl("URL Web App belum terpasang. Masukkan URL Web App untuk melanjutkan."); } else if (!isPinUnlockedToday()) { tampilkanKunciPinHarian(); }
+    if (!pastikanPopupWebAppUrlJikaKosong_() && !isPinUnlockedToday()) { tampilkanKunciPinHarian(); }
     const savedToko = localStorage.getItem("pos_toko"); if (savedToko) document.getElementById("judul-toko").textContent = savedToko;
     qrisTransaksiDataUrl = localStorage.getItem("pos_qris_img") || "";
     antrianMasak = bacaAntrianMasak(); belumBayarList = bacaBelumBayar(); riwayatAntrian = bacaRiwayatAntrian(); bacaAturanDiskon();
