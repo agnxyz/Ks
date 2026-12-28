@@ -3998,7 +3998,8 @@
      if (p.toko) { localStorage.setItem("pos_toko", p.toko); const j = document.getElementById("judul-toko"); if (j) j.textContent = p.toko; const it = document.getElementById("input-toko"); if (it) it.value = p.toko; }
      if (p.alur_pesan === "makan_dulu" || p.alur_pesan === "bayar_dulu") { localStorage.setItem(ALUR_PESAN_KEY, p.alur_pesan); sinkronTampilanAlurKasir(); }
      if (p.mode_usaha === "sembako" || p.mode_usaha === "kuliner") { localStorage.setItem(MODE_USAHA_KEY, p.mode_usaha); terapkanModeUsahaUI(); }
-     if (p.qris_img) { localStorage.setItem("pos_qris_img", p.qris_img); qrisTransaksiDataUrl = p.qris_img; }
+     const qrisSync = p.qris_url || p.qris_img || "";
+     if (qrisSync) { localStorage.setItem("pos_qris_img", qrisSync); qrisTransaksiDataUrl = qrisSync; }
     }
     if (Array.isArray(data.kategoriList) && data.kategoriList.length) {
      const prevKat = bacaDaftarKategori();
@@ -4427,7 +4428,7 @@
      await kirimKeSheet({ action: "ubah_pin", pinLama: pinLama, pinBaru: pinBaru }, true);
      showToast("PIN baru disimpan permanen.");
     }
-    const _savedOk = await kirimKeSheet({ action: "simpan_pengaturan", pengaturan: { toko, mode_usaha: modeVal, alur_pesan: alurVal, qris_img: qrisSettingDraftDataUrl || "", rekening_list: cleanRek, produk_order: bacaProdukOrder(), kategori_order: bacaDaftarKategori(), diskon_rules: bacaAturanDiskon() } }, true);
+    const _savedOk = await kirimKeSheet({ action: "simpan_pengaturan", pengaturan: { toko, mode_usaha: modeVal, alur_pesan: alurVal, qris_img: qrisSettingDraftDataUrl || "", qris_drive_sync: true, rekening_list: cleanRek, produk_order: bacaProdukOrder(), kategori_order: bacaDaftarKategori(), diskon_rules: bacaAturanDiskon() } }, true);
     if (_savedOk) {
      showToast("Pengaturan berhasil disimpan!");
     } else {
@@ -4476,21 +4477,96 @@
      lastSyncAt = Date.now(); terapkanDataKeUI(data); simpanCacheLokal(); setSyncIndicator("", "Tersinkron");
     } catch (_) { setSyncIndicator("queue", "Mode cache/offline"); } finally { isSyncing = false; }
    }
+   function getPayloadSignature_(p) {
+    if (!p || typeof p !== "object") return "";
+    const act = String(p.action || "");
+    if (p._qid) return act + "|" + String(p._qid);
+    if (p.id) return act + "|" + String(p.id);
+    return act + "|" + String(p.keterangan || "") + "|" + String(p.nama || "") + "|" + String(p.nominal || p.pemasukan || p.pengeluaran || "");
+   }
    async function kirimKeSheet(payload, silent = false) {
-    if (!WEB_APP_URL || WEB_APP_URL.indexOf("TEMPEL_URL_") === 0) return false;
+    if (!WEB_APP_URL || WEB_APP_URL.indexOf("TEMPEL_URL_") === 0) {
+     setSyncIndicator("queue", "URL belum diisi");
+     return false;
+    }
     const pin = (localStorage.getItem("pos_pin") || "").toString().trim();
+    const sess = typeof getDailyPinSession_ === "function" ? getDailyPinSession_() : null;
+    const token = (sess && sess.token) ? String(sess.token) : (localStorage.getItem(PIN_SESSION_TOKEN_KEY) || "");
+    const cid = typeof getClientId_ === "function" ? getClientId_() : "default";
+    const enrichedPayload = { ...payload, _qid: payload._qid || ("Q-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7)) };
     setSyncIndicator("busy", "Mengirim...");
     try {
-     const payloadStr = JSON.stringify(payload);
-     const res = payloadStr.length > 1800
-      ? await fetchWithTimeout(`${WEB_APP_URL}?_t=${Date.now()}`, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ pin, ...payload }), redirect: "follow" }, 15000)
-      : await fetchWithTimeout(`${WEB_APP_URL}?${new URLSearchParams({ pin, action: payload.action || "catat", payload: payloadStr, _t: Date.now() }).toString()}`, { redirect: "follow" });
-     const result = await res.json();
-     if (result.status === "sukses") { setSyncIndicator("", "Tersimpan"); if (!silent) showToast(result.message || "Tersimpan!"); return true; }
-     throw new Error(result.message);
-    } catch (_) { const q = ambilAntrean(); q.push(payload); simpanAntrean(q); setSyncIndicator("queue", "Masuk antrean"); return false; }
+     const payloadStr = JSON.stringify(enrichedPayload);
+     const usePost = payloadStr.length > 1600 || enrichedPayload.action === "batch" || Boolean(enrichedPayload.buktiHutangImg || enrichedPayload.buktiBayarHutangImg || (enrichedPayload.pengaturan && enrichedPayload.pengaturan.qris_img));
+     const res = usePost
+      ? await fetchWithTimeout(`${WEB_APP_URL}?_t=${Date.now()}`, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ pin, session_token: token, client_id: cid, ...enrichedPayload }), redirect: "follow" }, 20000)
+      : await fetchWithTimeout(`${WEB_APP_URL}?${new URLSearchParams({ pin, session_token: token, client_id: cid, action: enrichedPayload.action || "catat", payload: payloadStr, _t: Date.now() }).toString()}`, { redirect: "follow" }, 15000);
+     const rawText = await res.text();
+     let result = null;
+     try { result = JSON.parse(rawText); } catch (_) { throw new Error("Respons server bukan JSON valid"); }
+     if (!res.ok || !result || result.status !== "sukses") {
+      throw new Error((result && result.message) || ("HTTP " + res.status));
+     }
+     if (result.session_token) {
+      try { localStorage.setItem(PIN_SESSION_TOKEN_KEY, String(result.session_token)); } catch (_) {}
+      if (typeof setDailyPinSession_ === "function") setDailyPinSession_(result.session_token);
+     }
+     setSyncIndicator("", "Tersimpan");
+     if (!silent) showToast(result.message || "Tersimpan!");
+     return true;
+    } catch (_) {
+     const q = ambilAntrean();
+     const sig = getPayloadSignature_(enrichedPayload);
+     const exists = q.some((item) => getPayloadSignature_(item) === sig);
+     if (!exists) {
+      q.push(enrichedPayload);
+      simpanAntrean(q);
+     }
+     setSyncIndicator("queue", "Masuk antrean");
+     return false;
+    }
    }
-   async function flushAntrean(notify = true) { const q = ambilAntrean(); if (!q.length) return; if (await kirimKeSheet({ action: "batch", items: q }, !notify)) { simpanAntrean([]); if (notify) showToast("Antrean terkirim!"); } }
+   let _isFlushingQueue = false;
+   async function flushAntrean(notify = true) {
+    if (_isFlushingQueue) return;
+    const q = ambilAntrean();
+    if (!q.length) { updateQueueButton(); return; }
+    if (!WEB_APP_URL || WEB_APP_URL.indexOf("TEMPEL_URL_") === 0) {
+     if (notify) showToast("URL Web App belum diisi.");
+     return;
+    }
+    _isFlushingQueue = true;
+    setSyncIndicator("busy", `Kirim antrean (${q.length})...`);
+    const sisa = [];
+    let terkirim = 0;
+    try {
+     for (let i = 0; i < q.length; i++) {
+      const item = q[i];
+      if (!item || typeof item !== "object") continue;
+      if (item.action === "batch" && Array.isArray(item.items)) {
+       for (const sub of item.items) {
+        const okSub = await kirimKeSheet({ ...sub, _fromFlush: true }, true);
+        if (okSub) terkirim++; else sisa.push(sub);
+       }
+       continue;
+      }
+      const ok = await kirimKeSheet({ ...item, _fromFlush: true }, true);
+      if (ok) terkirim++; else sisa.push(item);
+     }
+     simpanAntrean(sisa);
+     if (sisa.length === 0) {
+      setSyncIndicator("", "Tersinkron");
+      if (notify && terkirim > 0) showToast(`Semua antrean (${terkirim}) terkirim!`);
+      muatData(true);
+     } else {
+      setSyncIndicator("queue", `Sisa antrean (${sisa.length})`);
+      if (notify) showToast(`Terkirim ${terkirim}, sisa ${sisa.length} gagal kirim.`);
+     }
+    } finally {
+     _isFlushingQueue = false;
+     updateQueueButton();
+    }
+   }
    async function rapikanSheetManual() {
     if (!WEB_APP_URL || WEB_APP_URL.indexOf("TEMPEL_URL_") === 0) return showToast("URL Web App belum diisi.");
     bukaKonfirmasiCSS("Rapikan Spreadsheet", "Rapikan format di Google Spreadsheet sekarang?", async () => {
@@ -5170,6 +5246,21 @@
     hapusBuktiKurangAntrian();
     tutupModalBayarAntrian(); renderRiwayat(); renderHutangTab(); simpanCacheLokal();
     tampilkanStruk({ toko: localStorage.getItem("pos_toko") || "Toko Saya", atasNama: nama, items: o.items || [], subtotal: o.subtotal || total, diskonRp: o.diskonRp || 0, total, metode, bayar: uang, kembali: Math.max(0, uang - total), kurangBayar });
+    await kirimKeSheet({
+     action: "catat",
+     tipe: metode === "Hutang" ? "Hutang Pelanggan" : "Penjualan Kasir",
+     keterangan: kurangBayar > 0 ? `Tagihan A/N ${nama} (KURANG BAYAR ${formatRp(kurangBayar)})` : `Tagihan A/N ${nama}`,
+     pemasukan: terbayarAktual,
+     nominalHutang: metode === "Hutang" ? total : kurangBayar,
+     atasNama: nama,
+     buktiHutangImg: metode === "Hutang" ? (buktiHutangAntrianDataUrl || "") : (kurangBayar > 0 ? (buktiKurangAntrianDataUrl || buktiHutangAntrianDataUrl || "") : ""),
+     pengeluaran: 0,
+     modal: Number(o.totalModal) || 0,
+     metode
+    }, true);
+    if (o.id) {
+     await kirimKeSheet({ action: "selesai_antrian", id: o.id }, true);
+    }
    }
 
 
@@ -5314,6 +5405,10 @@
     if (!localStorage.getItem(FIRST_SETUP_KEY)) { localStorage.setItem(FIRST_SETUP_KEY, "1"); }
     muatData(true);
     if (ambilAntrean().length > 0 && navigator.onLine) flushAntrean(false);
+    window.addEventListener("online", () => {
+     if (ambilAntrean().length > 0) flushAntrean(true);
+     else muatData(true);
+    });
     const savedTab = localStorage.getItem("pos_active_tab");
     if (savedTab && document.getElementById("tab-" + savedTab)) {
      const btn = Array.from(document.querySelectorAll(".tab-btn")).find((b) => (b.getAttribute("onclick") || "").includes(`'${savedTab}'`));
