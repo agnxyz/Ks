@@ -201,10 +201,10 @@
     color: #fff;
    }
    .section {
-    display: none;
+    display: none !important;
    }
    .section.active {
-    display: block;
+    display: block !important;
    }
    /* Kartu konten & form */
    .card {
@@ -1813,6 +1813,93 @@
    .kasir-detail-body { flex: 1; overflow-y: auto; padding-right: 2px }
    .kasir-grid-2-mt8 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px }
    .kasir-hidden { display: none }
+   .antrian-items-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+   }
+   .antrian-items-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text);
+   }
+   .antrian-items-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #991b1b;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+   }
+   .antrian-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-top: 1px dashed var(--border);
+    font-size: 12.5px;
+   }
+   .antrian-item-row:first-of-type {
+    border-top: none;
+    padding-top: 2px;
+   }
+   .antrian-item-name {
+    font-weight: 700;
+    color: var(--text);
+   }
+   .antrian-item-sub {
+    font-size: 11px;
+    color: var(--muted);
+   }
+   .antrian-item-right {
+    text-align: right;
+    white-space: nowrap;
+    font-weight: 700;
+    color: var(--text);
+   }
+   .antrian-item-qty {
+    display: inline-block;
+    background: #e2e8f0;
+    color: #0f172a;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-left: 6px;
+   }
+   .antrian-total-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #eff6ff;
+    border: 1.5px solid #93c5fd;
+    border-radius: 10px;
+    padding: 11px 14px;
+    margin-top: 8px;
+    margin-bottom: 10px;
+   }
+   .antrian-total-label {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #1e3a8a;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+   }
+   .antrian-total-val {
+    font-size: 17px;
+    font-weight: 900;
+    color: #0f172a;
+   }
    .kasir-hutang-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 12.5px }
    .kasir-hutang-wrap { display: none; margin-bottom: 8px }
    .kasir-input-flex { margin-bottom: 0; flex: 1 }
@@ -1831,6 +1918,7 @@
    .kasir-modal-detail { z-index: 268; align-items: flex-start; padding-top: 3vh }
    .kasir-modal-detail-box { width: min(94vw, 440px); max-width: 440px; min-height: 76vh; max-height: 92vh; display: flex; flex-direction: column }
    .kasir-modal-hutang { z-index: 265; align-items: flex-start; padding-top: 5vh }
+   .kasir-modal-bayar-hutang { z-index: 270; align-items: flex-start; padding-top: 4vh }
    .kasir-modal-info { font-size: 12px; color: var(--muted); margin-bottom: 10px }
    .kasir-modal-lg { max-width: 390px }
    .kasir-modal-md { max-width: 360px }
@@ -2185,6 +2273,52 @@
     border: 1px solid #bfdbfe;
    }
   
+
+   .btn-kembali-popup {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 16px;
+    border: 1.5px solid #0f172a;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    background: #f1f5f9;
+    color: #0f172a;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+   }
+   .btn-kembali-popup:active {
+    transform: scale(0.98);
+   }
+   .cart-step-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+   }
+   .cart-step-badge {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--primary);
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    padding: 3px 9px;
+    border-radius: 999px;
+   }
+   .cart-ringkasan-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    font-size: 12.5px;
+   }
+
    /* === UI Polish & Clean SVG Icon Layout === */
    .ui-ico {
     display: inline-block;
@@ -2751,7 +2885,7 @@
      <div id="list-aturan-diskon"><div class="kasir-style-22">Belum ada aturan diskon.</div></div>
     </div>
    </div>
-  </div>
+  
 
    <div id="subtab-produk-urutan" class="kasir-hidden">
     <div class="card">
@@ -2772,13 +2906,35 @@
        <button type="button" class="btn kasir-btn-cancel btn-batal kasir-mt-0" id="btn-batal-urutan" onclick="batalUrutanProdukDanKategori()">Batal</button>
       </div>
    </div>
+  </div>
    </div>
 
-  <!-- MODAL POPUP KERANJANG BELANJA -->
+  <!-- POPUP 1: KERANJANG BELANJA (ITEM & KUANTITAS) -->
   <div id="modal-keranjang" class="modal-bg modal-cart-popup">
    <div class="modal-box">
-    <div class="card-title"><span>Keranjang Belanja</span></div>
+    <div class="cart-step-header">
+     <div class="card-title kasir-mt-0" style="margin-bottom:0;"><span>Keranjang Belanja</span></div>
+     <span class="cart-step-badge">1 / 2</span>
+    </div>
     <div id="keranjang-list"><div class="kasir-style-23">Belum ada item dipilih.</div></div>
+    <div class="summary-line"><span>Subtotal</span><span id="subtotal-tagihan">Rp0,00</span></div>
+    <div class="summary-line"><span>Total Diskon per Item</span><span id="diskon-per-item" class="kasir-val-danger">-Rp0</span></div>
+    <div class="summary-line"><span>Potongan Diskon Semua Item</span><span id="potongan-diskon" class="kasir-val-danger">-Rp0</span></div>
+    <div class="total-box"><span>Total Akhir</span><span id="total-tagihan">Rp0,00</span></div>
+    <button type="button" class="btn btn-primary" id="btn-lanjut-pembayaran" onclick="bukaPopupPembayaran()">Lanjut ke Pembayaran &rarr;</button>
+    <button type="button" class="btn-kembali-popup" onclick="kembaliDariKeranjang()">&larr; Kembali</button>
+    <button type="button" class="btn kasir-btn-close-modal btn-tutup" onclick="tutupPopupKeranjang()">Tutup</button>
+   </div>
+  </div>
+
+  <!-- POPUP 2: PEMBAYARAN, ATAS NAMA & KONFIRMASI -->
+  <div id="modal-pembayaran" class="modal-bg modal-cart-popup">
+   <div class="modal-box">
+    <div class="cart-step-header">
+     <div class="card-title kasir-mt-0" style="margin-bottom:0;"><span>Pembayaran &amp; Konfirmasi</span></div>
+     <span class="cart-step-badge">2 / 2</span>
+    </div>
+    <div id="ringkasan-item-pembayaran" class="cart-ringkasan-box"></div>
     <label>Pembelian Atas Nama (Wajib jika Hutang / Opsional)</label>
     <input type="text" id="atas-nama" placeholder="Contoh: Budi / Meja 04" oninput="cekHutangNama()" />
     <div id="rekomendasi-hutang-box" class="rekomendasi-hutang-box kasir-hidden"><div id="rekomendasi-hutang-list" class="rekomendasi-hutang-list"></div></div>
@@ -2794,10 +2950,7 @@
      <div id="hutang-bukti-preview" class="qris-preview-wrap"></div>
     </div>
     <div id="kasir-bayar-fields">
-     <div class="summary-line"><span>Subtotal</span><span id="subtotal-tagihan">Rp0,00</span></div>
-     <div class="summary-line"><span>Total Diskon per Item</span><span id="diskon-per-item" class="kasir-val-danger">-Rp0</span></div>
-     <div class="summary-line"><span>Potongan Diskon Semua Item</span><span id="potongan-diskon" class="kasir-val-danger">-Rp0</span></div>
-     <div class="total-box"><span>Total Akhir</span><span id="total-tagihan">Rp0,00</span></div>
+     <div class="total-box" style="margin-top:4px;"><span>Total Tagihan</span><span id="total-tagihan-bayar">Rp0,00</span></div>
      <label>Metode Bayar</label>
      <select id="metode-bayar" onchange="onMetodeBayarChange()">
       <option value="Tunai">Tunai</option>
@@ -2844,8 +2997,9 @@
       </div>
      </div>
     </div>
-    <button class="btn btn-success" id="btn-proses-kasir" onclick="prosesBayarKasir()">Bayar, Catat & Buat Struk</button>
-    <button type="button" class="btn kasir-btn-close-modal btn-tutup" onclick="tutupPopupKeranjang()">Tutup</button>
+    <button class="btn btn-success" id="btn-proses-kasir" onclick="prosesBayarKasir()">Bayar, Catat &amp; Buat Struk</button>
+    <button type="button" class="btn-kembali-popup" onclick="kembaliKeKeranjang()">&larr; Kembali ke Keranjang</button>
+    <button type="button" class="btn kasir-btn-close-modal btn-tutup" onclick="tutupPopupPembayaran()">Tutup</button>
    </div>
   </div>
 
@@ -2864,7 +3018,8 @@
   <div id="modal-bayar-antrian" class="modal-bg modal-fullscreen-center kasir-modal-top-sm">
    <div class="modal-box kasir-modal-md">
     <div class="card-title"><span>Pembayaran Pesanan Antrian</span><button class="btn-icon kasir-btn-x-sm btn-tutup" onclick="tutupModalBayarAntrian()">✕</button></div>
-    <div id="bayar-antrian-info" class="kasir-modal-info"></div>
+    <div id="bayar-antrian-items" class="antrian-items-box" aria-label="Daftar produk pesanan"></div>
+    <div id="bayar-antrian-info" class="antrian-total-box" aria-label="Total tagihan pesanan"></div>
     <label class="kasir-mt-0">Atas Nama</label>
     <input type="text" id="bayar-antrian-nama" placeholder="Wajib diisi jika Hutang" oninput="cekHutangAntrianNama()" />
     <label>Metode Bayar</label>
@@ -2997,16 +3152,26 @@
    </div>
   </div>
 
-  <!-- MODAL OPSI HUTANG -->
+  <!-- MODAL OPSI HUTANG (POPUP 1: RINGKASAN, BUKTI & AKSI) -->
   <div id="modal-opsi-hutang" class="modal-bg modal-fullscreen-center kasir-modal-hutang">
    <div class="modal-box kasir-modal-lg">
-    <div class="card-title"><span id="opsi-hutang-judul">Opsi Pembayaran Hutang</span><button class="btn-icon kasir-btn-x-sm btn-tutup" onclick="tutupModalOpsiHutang()">✕</button></div>
+    <div class="card-title"><span id="opsi-hutang-judul">Tagihan Hutang</span><button class="btn-icon kasir-btn-x-sm btn-tutup" onclick="tutupModalOpsiHutang()">✕</button></div>
     <div id="opsi-hutang-info" class="kasir-hutang-card"></div>
+    <div id="opsi-hutang-produk" class="antrian-items-box kasir-mb-10"></div>
     <div id="opsi-hutang-bukti" class="kasir-mb-10"></div>
-    <div class="row-2 kasir-mb-10">
-     <button type="button" class="btn btn-success kasir-btn-mode" id="btn-mode-lunasi" onclick="setModeOpsiHutang('lunasi')">Pelunasan</button>
-     <button type="button" class="btn btn-primary kasir-btn-mode" id="btn-mode-cicil" onclick="setModeOpsiHutang('cicil')">Pencicilan</button>
+    <div class="row-2 kasir-mb-8">
+     <button type="button" class="btn btn-primary kasir-btn-mode" id="btn-mode-cicil" onclick="lanjutKePopupBayarHutang('cicil')">Cicil</button>
+     <button type="button" class="btn btn-success kasir-btn-mode" id="btn-mode-lunasi" onclick="lanjutKePopupBayarHutang('lunasi')">Lunasi</button>
     </div>
+    <button type="button" class="btn kasir-btn-close-modal btn-batal btn-tutup" onclick="tutupModalOpsiHutang()">Batal</button>
+   </div>
+  </div>
+
+  <!-- MODAL BAYAR HUTANG (POPUP 2: METODE PEMBAYARAN & KONFIRMASI) -->
+  <div id="modal-bayar-hutang" class="modal-bg modal-fullscreen-center kasir-modal-bayar-hutang">
+   <div class="modal-box kasir-modal-lg">
+    <div class="card-title"><span id="bayar-hutang-judul">Metode Pembayaran Hutang</span><button class="btn-icon kasir-btn-x-sm btn-tutup" onclick="kembaliDariPopupBayarHutang()">✕</button></div>
+    <div id="bayar-hutang-ringkasan" class="kasir-hutang-card"></div>
     <div id="wrap-opsi-cicil-input" class="kasir-hidden">
      <label class="kasir-mt-0">Nominal Cicilan (Rp)</label>
      <input type="number" id="opsi-hutang-nominal" placeholder="Masukkan nominal cicilan" oninput="updateEstimasiOpsiHutang()" />
@@ -3017,11 +3182,9 @@
     <select id="opsi-hutang-metode" onchange="onMetodeOpsiHutangChange()"><option value="Tunai">Tunai</option><option value="QRIS">QRIS</option><option value="Transfer">Transfer</option></select>
     <div id="opsi-hutang-qris-box" class="qris-box"><div class="kasir-qris-title">QRIS Pembayaran (Sesuai Pengaturan)</div><div id="opsi-hutang-qris-preview" class="qris-preview-wrap"></div></div>
     <div id="opsi-hutang-rekening-box" class="rekening-box kasir-hidden"></div>
-    <label>Catatan (Opsional)</label>
-    <input type="text" id="opsi-hutang-catatan" placeholder="Contoh: Bayar cicilan ke-2" />
     <div id="opsi-hutang-estimasi" class="cicil-meta kasir-mt-8"></div>
-    <button type="button" class="btn btn-success" id="btn-konfirmasi-opsi-hutang" onclick="konfirmasiOpsiHutang()">Konfirmasi Pelunasan</button>
-    <button type="button" class="btn kasir-btn-close-modal btn-batal btn-tutup" onclick="tutupModalOpsiHutang()">Batal</button>
+    <button type="button" class="btn btn-success" id="btn-konfirmasi-opsi-hutang" onclick="konfirmasiOpsiHutang()">Bayar</button>
+    <button type="button" class="btn-kembali-popup" onclick="kembaliDariPopupBayarHutang()">&larr; Kembali</button>
    </div>
   </div>
 
@@ -3505,9 +3668,9 @@
     const elTambah = document.getElementById("subtab-produk-tambah");
     const elDiskon = document.getElementById("subtab-produk-diskon");
     const elUrutan = document.getElementById("subtab-produk-urutan");
-    if (elTambah) elTambah.style.display = isTambah ? "block" : "none";
-    if (elDiskon) elDiskon.style.display = isDiskon ? "block" : "none";
-    if (elUrutan) elUrutan.style.display = isUrutan ? "block" : "none";
+    if (elTambah) { elTambah.classList.toggle("kasir-hidden", !isTambah); elTambah.style.display = isTambah ? "block" : "none"; }
+    if (elDiskon) { elDiskon.classList.toggle("kasir-hidden", !isDiskon); elDiskon.style.display = isDiskon ? "block" : "none"; }
+    if (elUrutan) { elUrutan.classList.toggle("kasir-hidden", !isUrutan); elUrutan.style.display = isUrutan ? "block" : "none"; }
     const btnTambah = document.getElementById("btn-subtab-tambah-produk");
     const btnDiskon = document.getElementById("btn-subtab-diskon");
     const btnUrutan = document.getElementById("btn-subtab-urutan");
@@ -4334,15 +4497,28 @@
 
    function gantiTab(nama, btn) {
     try { localStorage.setItem("pos_active_tab", nama); } catch (_) {}
-    document.querySelectorAll(".section").forEach((el) => el.classList.remove("active"));
+    document.querySelectorAll(".section").forEach((el) => {
+     el.classList.remove("active");
+     el.style.display = "none";
+    });
     document.querySelectorAll(".tab-btn").forEach((el) => el.classList.remove("active"));
-    document.getElementById("tab-" + nama)?.classList.add("active");
+    const targetSec = document.getElementById("tab-" + nama);
+    if (targetSec) {
+     targetSec.classList.add("active");
+     targetSec.style.display = "block";
+    }
     if (btn) btn.classList.add("active");
     if (nama === "antrian") { renderAntrian(); muatAntrianSaja(); }
     if (nama === "catat") { populateHutangSelect(); renderDaftarTabCatat(); }
     if (nama === "hutang") { renderHutangTab(); muatData(false); }
     if (nama === "laporan") { gantiSubTabLaporan("ringkasan"); renderUntungPerProduk(); renderRiwayat(); muatData(false); }
-    if (nama === "produk") { renderSelectKategoriProduk(); renderDaftarStok(); }
+    if (nama === "produk") {
+     const isUrutanActive = document.getElementById("btn-subtab-urutan")?.classList.contains("active");
+     const isDiskonActive = document.getElementById("btn-subtab-diskon")?.classList.contains("active");
+     gantiSubTabProduk(isUrutanActive ? "urutan" : (isDiskonActive ? "diskon" : "tambah"));
+     renderSelectKategoriProduk();
+     renderDaftarStok();
+    }
     if (nama === "pengaturan") {
      const inpToko = document.getElementById("input-toko");
      if (inpToko) inpToko.value = localStorage.getItem("pos_toko") || inpToko.value || "Tokoku";
@@ -4832,11 +5008,43 @@
    function ubahQty(id, delta) {
     if (!keranjang[id]) return;
     const next = keranjang[id].qty + delta;
-    if (next <= 0) { delete keranjang[id]; renderKeranjang(); if (!Object.keys(keranjang).length) tutupPopupKeranjang(); return; }
+    if (next <= 0) { delete keranjang[id]; renderKeranjang(); if (!Object.keys(keranjang).length) tutupPopupKeranjang(); tutupPopupPembayaran(); return; }
     keranjang[id].qty = next; renderKeranjang();
    }
-   function bukaPopupKeranjang() { if (!Object.keys(keranjang).length) return showToast("Pilih produk terlebih dahulu!"); renderKeranjang(); sinkronTampilanAlurKasir(); document.getElementById("modal-keranjang").style.display = "flex"; }
+   function bukaPopupKeranjang() {
+    if (!Object.keys(keranjang).length) return showToast("Pilih produk terlebih dahulu!");
+    const payModal = document.getElementById("modal-pembayaran");
+    if (payModal) payModal.style.display = "none";
+    renderKeranjang();
+    sinkronTampilanAlurKasir();
+    document.getElementById("modal-keranjang").style.display = "flex";
+   }
    function tutupPopupKeranjang() { document.getElementById("modal-keranjang").style.display = "none"; }
+   function kembaliDariKeranjang() { tutupPopupKeranjang(); tutupPopupPembayaran(); }
+   function bukaPopupPembayaran() {
+    if (!Object.keys(keranjang).length) return showToast("Pilih produk terlebih dahulu!");
+    tutupPopupKeranjang(); tutupPopupPembayaran();
+    const calc = hitungTotalKeranjang();
+    const ringEl = document.getElementById("ringkasan-item-pembayaran");
+    if (ringEl) {
+     ringEl.innerHTML = calc.items.map((it) => `<div style="display:flex;justify-content:space-between;padding:3px 0;"><span>${escapeHtml(it.nama)} x${it.qty}</span><b>${formatRp((Number(it.harga) || 0) * (Number(it.qty) || 0))}</b></div>`).join("");
+    }
+    const totalPayEl = document.getElementById("total-tagihan-bayar");
+    if (totalPayEl) totalPayEl.textContent = formatRp(calc.totalAkhir);
+    sinkronTampilanAlurKasir();
+    onMetodeBayarChange();
+    hitungKembalian();
+    const payModal = document.getElementById("modal-pembayaran");
+    if (payModal) payModal.style.display = "flex";
+   }
+   function tutupPopupPembayaran() {
+    const payModal = document.getElementById("modal-pembayaran");
+    if (payModal) payModal.style.display = "none";
+   }
+   function kembaliKeKeranjang() {
+    tutupPopupPembayaran();
+    bukaPopupKeranjang();
+   }
    function resetPesananKasir() { if (!Object.keys(keranjang).length) return; bukaKonfirmasiCSS("Reset Pesanan", "Kosongkan keranjang?", () => { keranjang = {}; renderKeranjang(); showToast("Pesanan direset."); }, "Ya, Reset", true); }
 
    function renderKeranjang() {
@@ -4864,7 +5072,7 @@
     document.getElementById("subtotal-tagihan").textContent = formatRp(subtotal);
     document.getElementById("diskon-per-item").textContent = `-${formatRp(totalDiskonPerItem)}`;
     document.getElementById("potongan-diskon").textContent = `-${formatRp(diskonGlobal)}${totalGratisQty > 0 ? ` (+${totalGratisQty} gratis)` : ""}`;
-    document.getElementById("total-tagihan").textContent = formatRp(totalAkhir);
+    document.getElementById("total-tagihan").textContent = formatRp(totalAkhir); const _tpb = document.getElementById("total-tagihan-bayar"); if (_tpb) _tpb.textContent = formatRp(totalAkhir);
     const badgePopup = document.getElementById("badge-keranjang-popup");
     if (badgePopup) badgePopup.textContent = `${items.reduce((s, i) => s + (Number(i.qty) || 0), 0)} item • ${formatRp(totalAkhir)}`;
     hitungKembalian();
@@ -4927,7 +5135,7 @@
     const isKurangHutang = metode !== "Hutang" && uangBayar < totalAkhir && Boolean(document.getElementById("kurang-bayar-hutang")?.checked);
     if (metode !== "Hutang" && uangBayar < totalAkhir && !isKurangHutang) return showToast("Uang diterima kurang! Centang Kurang bayar untuk memasukkannya ke hutang.");
     if (isKurangHutang && !atasNama) { setKedipWajib(document.getElementById("atas-nama"), true); return showToast("Nama wajib diisi untuk mencatat kekurangan hutang!"); }
-    tutupPopupKeranjang();
+    tutupPopupKeranjang(); tutupPopupPembayaran();
     if (getModeUsaha() === "sembako") return eksekusiBayarKasir(false);
     document.getElementById("modal-pilih-antri").style.display = "flex";
    }
@@ -4935,7 +5143,7 @@
     const items = Object.values(keranjang), atasNama = document.getElementById("atas-nama").value.trim() || "Umum", { subtotal, diskonRp, totalAkhir } = hitungTotalKeranjang();
     const order = { id: "ANT-" + Date.now(), waktu: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }), atasNama, statusBayar: "Belum Bayar", statusMasak: "Sedang Dimasak", subtotal, diskonRp, totalAkhir, items: items.map((i) => ({ id: i.id, nama: i.nama, qty: i.qty, harga: i.harga, modal: i.modal })) };
     antrianMasak.push(order); simpanAntrianMasak(); sinkronBelumBayarDariAntrian(order); renderAntrian();
-    keranjang = {}; renderKeranjang(); tutupPopupKeranjang();
+    keranjang = {}; renderKeranjang(); tutupPopupKeranjang(); tutupPopupPembayaran();
     kirimKeSheet({ action: "tambah_antrian", ...order }, true);
    }
    async function eksekusiBayarKasir(masukAntrian = true) {
@@ -5703,11 +5911,32 @@
     const body = `<div style="text-align:center;"><img src="${srcUrl}" alt="${escapeHtml(judul)}" style="max-width:100%;max-height:65vh;border-radius:10px;border:1px solid var(--border);background:#fff;padding:6px;" /></div>`;
     bukaDetailListPopup(judul, body);
    }
+   function renderDaftarProdukHutang(h) {
+    const el = document.getElementById("opsi-hutang-produk");
+    if (!el) return;
+    const rawItem = String((h && h.item) || "").trim();
+    const parsed = parseItemPenjualanDariKeterangan(rawItem);
+    const isKurangBayar = /kurang\s*bayar/i.test(rawItem);
+    if (parsed.length) {
+     const totalQty = parsed.reduce((s, i) => s + (Number(i.qty) || 1), 0);
+     const rowsHtml = parsed.map((it) => {
+      const prod = (produkList || []).find((p) => String(p.nama || "").trim().toLowerCase() === it.nama.toLowerCase());
+      const harga = prod ? Number(prod.harga) || 0 : 0;
+      return `<div class="antrian-item-row"><div><div class="antrian-item-name">${escapeHtml(it.nama)}<span class="antrian-item-qty">${it.qty}x</span></div>${harga > 0 ? `<div class="antrian-item-sub">@ ${formatRp(harga)}</div>` : ""}</div><div class="antrian-item-right">${harga > 0 ? formatRp(harga * it.qty) : `${it.qty}x`}</div></div>`;
+     }).join("");
+     el.innerHTML = `<div class="antrian-items-header"><span>Produk Dihutang (${totalQty} item)</span><span class="antrian-items-badge">${isKurangBayar ? "Kurang Bayar" : "Hutang"}</span></div>${rowsHtml}`;
+     el.style.display = "block";
+    } else {
+     el.innerHTML = `<div class="antrian-items-header"><span>Keterangan Hutang</span><span class="antrian-items-badge">${isKurangBayar ? "Kurang Bayar" : "Hutang"}</span></div><div class="antrian-item-sub">${escapeHtml(rawItem || "Hutang kurang bayar / pelanggan")}</div>`;
+     el.style.display = "block";
+    }
+   }
    function bukaDetailHutang(idx) {
     const h = hutangList[idx]; if (!h) return;
     _opsiHutangState = { idx, mode: "lunasi" };
     document.getElementById("opsi-hutang-judul").textContent = `Hutang A/N ${h.nama}`;
     document.getElementById("opsi-hutang-info").innerHTML = `Total: <b>${formatRp(h.total)}</b> • Terbayar: <b>${formatRp(h.terbayar)}</b> • Sisa: <b style="color:var(--danger);">${formatRp(h.sisa)}</b>`;
+    renderDaftarProdukHutang(h);
     const buktiUrl = ambilBuktiHutang(h);
     const buktiEl = document.getElementById("opsi-hutang-bukti");
     if (buktiEl) {
@@ -5716,14 +5945,36 @@
       buktiEl.innerHTML = `<div style="background:#fffbeb;border:1.5px dashed #f59e0b;border-radius:10px;padding:10px;text-align:center;"><div style="font-size:12px;font-weight:700;color:#92400e;margin-bottom:6px;">Bukti Foto Hutang (Ketuk untuk perbesar)</div><img src="${buktiUrl}" class="qris-preview-img" alt="Bukti Foto Hutang" style="cursor:pointer;max-width:220px;max-height:220px;" onclick="bukaFotoBuktiPopup(this.src, 'Bukti Foto Hutang A/N ${escapeHtml(h.nama || "")}')"></div>`;
      } else {
       buktiEl.style.display = "block";
-      buktiEl.innerHTML = `<div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--muted);text-align:center;">Tidak ada bukti foto hutang.</div>`;
+      buktiEl.innerHTML = `<div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--muted);text-align:center;">Tidak ada bukti foto hutang / kurang bayar.</div>`;
      }
     }
-    hapusBuktiOpsiHutang();
-    setModeOpsiHutang("lunasi");
+    tutupModalBayarHutang();
     document.getElementById("modal-opsi-hutang").style.display = "flex";
    }
    function tutupModalOpsiHutang() { document.getElementById("modal-opsi-hutang").style.display = "none"; }
+   function tutupModalBayarHutang() { const m = document.getElementById("modal-bayar-hutang"); if (m) m.style.display = "none"; }
+   function lanjutKePopupBayarHutang(mode) {
+    const h = hutangList[_opsiHutangState.idx]; if (!h) return;
+    _opsiHutangState.mode = mode === "cicil" ? "cicil" : "lunasi";
+    tutupModalOpsiHutang();
+    const isCicil = _opsiHutangState.mode === "cicil";
+    document.getElementById("bayar-hutang-judul").textContent = isCicil ? `Cicil Hutang A/N ${h.nama}` : `Lunasi Hutang A/N ${h.nama}`;
+    document.getElementById("bayar-hutang-ringkasan").innerHTML = `Mode: <b>${isCicil ? "Cicil" : "Lunasi"}</b> • Sisa Hutang: <b style="color:var(--danger);">${formatRp(h.sisa)}</b>`;
+    document.getElementById("wrap-opsi-cicil-input").style.display = isCicil ? "block" : "none";
+    const nomInp = document.getElementById("opsi-hutang-nominal");
+    if (nomInp) {
+     nomInp.value = isCicil ? "" : String(Number(h.sisa) || 0);
+     if (isCicil) setTimeout(() => nomInp.focus(), 60);
+    }
+    onMetodeOpsiHutangChange();
+    updateEstimasiOpsiHutang();
+    document.getElementById("modal-bayar-hutang").style.display = "flex";
+   }
+   function kembaliDariPopupBayarHutang() {
+    tutupModalBayarHutang();
+    const h = hutangList[_opsiHutangState.idx];
+    if (h) document.getElementById("modal-opsi-hutang").style.display = "flex";
+   }
    function setModeOpsiHutang(mode) { _opsiHutangState.mode = mode; document.getElementById("wrap-opsi-cicil-input").style.display = mode === "cicil" ? "block" : "none"; updateEstimasiOpsiHutang(); }
    function onMetodeOpsiHutangChange() { renderQrisDanRekeningModal(document.getElementById("opsi-hutang-metode").value, "opsi-hutang-qris-box", "opsi-hutang-qris-preview", "opsi-hutang-rekening-box"); }
    function resetNominalOpsiHutang() { document.getElementById("opsi-hutang-nominal").value = ""; updateEstimasiOpsiHutang(); }
@@ -5737,10 +5988,36 @@
     const sisa = Number(h.sisa) || 0, bayar = _opsiHutangState.mode === "lunasi" ? sisa : Math.min(sisa, Math.max(0, parseNominalId(document.getElementById("opsi-hutang-nominal").value)));
     if (bayar <= 0) return showToast("Nominal pembayaran tidak valid!");
     const metode = document.getElementById("opsi-hutang-metode").value;
-    h.terbayar = (Number(h.terbayar) || 0) + bayar; h.sisa = Math.max(0, sisa - bayar); h.status = h.sisa <= 0 ? "Lunas" : "Belum Lunas";
-    if (h.sisa <= 0) hutangList.splice(_opsiHutangState.idx, 1);
-    transaksiList.unshift({ waktu: new Date().toLocaleString("id-ID"), tipe: "Pembayaran Hutang", keterangan: `Bayar hutang A/N ${h.nama}`, masuk: bayar, keluar: 0, modal: 0, untung: bayar, metode });
-    tutupModalOpsiHutang(); renderHutangTab(); renderRiwayat(); simpanCacheLokal(); showToast("Pembayaran hutang dicatat!");
+    const sisaSetelah = Math.max(0, sisa - bayar);
+    const modeLabel = _opsiHutangState.mode === "cicil" ? "Cicilan Hutang" : "Pelunasan Hutang";
+    h.terbayar = (Number(h.terbayar) || 0) + bayar; h.sisa = sisaSetelah; h.status = sisaSetelah <= 0 ? "Lunas" : "Belum Lunas";
+    if (sisaSetelah <= 0) hutangList.splice(_opsiHutangState.idx, 1);
+    transaksiList.unshift({ waktu: new Date().toLocaleString("id-ID"), tipe: "Pembayaran Hutang", keterangan: `${modeLabel} A/N ${h.nama}`, masuk: bayar, keluar: 0, modal: 0, untung: bayar, metode });
+    tutupModalBayarHutang(); tutupModalOpsiHutang(); renderHutangTab(); renderRiwayat(); simpanCacheLokal(); showToast("Pembayaran hutang dicatat!");
+    const parsedItems = parseItemPenjualanDariKeterangan(h.item || "");
+    const strukItems = parsedItems.length ? parsedItems.map((it) => {
+     const prod = (produkList || []).find((p) => String(p.nama || "").trim().toLowerCase() === it.nama.toLowerCase());
+     return { id: prod ? prod.id : it.nama, nama: it.nama, qty: it.qty, qtyBayar: it.qty, harga: prod ? (Number(prod.harga) || 0) : 0 };
+    }) : [{ id: "HUTANG", nama: `${modeLabel} (Sisa: ${formatRp(sisaSetelah)})`, qty: 1, qtyBayar: 1, harga: bayar }];
+    const nowStruk = new Date();
+    const tglStruk = nowStruk.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" });
+    const jamStruk = nowStruk.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    tampilkanStruk({
+     toko: localStorage.getItem("pos_toko") || "Toko Saya",
+     waktu: `${tglStruk} ${jamStruk}`,
+     tanggal: tglStruk,
+     jam: jamStruk,
+     atasNama: h.nama || "Umum",
+     items: strukItems,
+     subtotal: bayar,
+     diskonRp: 0,
+     total: bayar,
+     metode,
+     bayar,
+     kembali: 0,
+     kurangBayar: sisaSetelah,
+     qrisImg: metode === "QRIS" ? (localStorage.getItem("pos_qris_img") || "") : ""
+    });
     const buktiBayarHutang = buktiOpsiHutangDataUrl || "";
     hapusBuktiOpsiHutang();
     await kirimKeSheet({ action: "bayar_hutang", nama: h.nama, nominal: bayar, metode, buktiBayarHutangImg: buktiBayarHutang }, true);
@@ -5754,7 +6031,7 @@
    function bukaDetailRekapAntrian(nama) {
     const key = String(nama || "").trim().toLowerCase(), rows = [];
     antrianMasak.forEach((o) => (o.items || []).forEach((i) => { if (String(i.nama || "").trim().toLowerCase() === key) rows.push(`<div class="detail-popup-row"><span>${escapeHtml(o.atasNama)} (${escapeHtml(o.waktu)})</span><b>${i.qty}x</b></div>`); }));
-    const actions = `<button type="button" class="btn btn-success kasir-mt-0" data-produk="${escapeHtml(nama)}" onclick="tutupDetailListPopup();selesaiProdukAntrian(this.dataset.produk)">Selesai Semua</button><button type="button" class="btn kasir-btn-close-modal btn-tutup" onclick="tutupDetailListPopup()">Tutup</button>`;
+    const actions = `<button type="button" class="btn kasir-btn-close-modal btn-tutup" onclick="tutupDetailListPopup()">Tutup</button>`;
     bukaDetailListPopup(`Rekap ${nama}`, rows.join("") || "-", actions);
    }
    function bukaDetailRiwayatAntrian(id) {
@@ -5768,12 +6045,34 @@
     const actions = o.statusMasak === "Selesai" ? `<button type="button" class="btn btn-success kasir-mt-0" onclick="tutupDetailListPopup();bukaModalBayarAntrian('${o.id}')">Bayar Sekarang</button>` : "";
     bukaDetailListPopup("Detail Tagihan Belum Bayar", body, actions + `<button type="button" class="btn kasir-btn-close-modal btn-tutup" onclick="tutupDetailListPopup()">Tutup</button>`);
    }
+   function renderDaftarProdukBayarAntrian(order) {
+    const el = document.getElementById("bayar-antrian-items");
+    if (!el) return;
+    const items = Array.isArray(order && order.items) ? order.items : [];
+    if (!items.length) {
+     el.innerHTML = `<div class="antrian-items-header"><span>Produk Pesanan</span><span class="antrian-items-badge">Terkunci (Sudah Dimasak)</span></div><div class="antrian-item-sub">Tidak ada rincian produk.</div>`;
+     return;
+    }
+    const totalQty = items.reduce((s, i) => s + (Number(i.qty) || 1), 0);
+    const rowsHtml = items.map((it) => {
+     const qty = Number(it.qty) || 1;
+     const prod = (produkList || []).find((p) => String(p.id) === String(it.id) || String(p.nama || "").trim().toLowerCase() === String(it.nama || "").trim().toLowerCase());
+     const harga = Number(it.harga ?? (prod && prod.harga) ?? 0) || 0;
+     const subtotal = harga * qty;
+     return `<div class="antrian-item-row"><div><div class="antrian-item-name">${escapeHtml(it.nama || "Produk")}<span class="antrian-item-qty">${qty}x</span></div>${harga > 0 ? `<div class="antrian-item-sub">@ ${formatRp(harga)}</div>` : ""}</div><div class="antrian-item-right">${harga > 0 ? formatRp(subtotal) : `${qty}x`}</div></div>`;
+    }).join("");
+    el.innerHTML = `<div class="antrian-items-header"><span>Produk Pesanan (${totalQty} item)</span><span class="antrian-items-badge">Terkunci (Sudah Dimasak)</span></div>${rowsHtml}`;
+   }
+
    function bukaModalBayarAntrian(id) {
     const o = belumBayarList.find((x) => x.id === id); if (!o) return;
     orderAntrianBayarTarget = o;
-    document.getElementById("bayar-antrian-info").textContent = `Total tagihan: ${formatRp(o.totalAkhir)}`;
+    const total = Number(o.totalAkhir) || (o.items || []).reduce((s, i) => s + (Number(i.harga) || 0) * (Number(i.qty) || 1), 0);
+    o.totalAkhir = total;
+    document.getElementById("bayar-antrian-info").innerHTML = `<span class="antrian-total-label">Total Tagihan</span><span class="antrian-total-val">${formatRp(total)}</span>`;
+    renderDaftarProdukBayarAntrian(o);
     document.getElementById("bayar-antrian-nama").value = o.atasNama || "";
-    document.getElementById("bayar-antrian-uang").value = o.totalAkhir || 0;
+    document.getElementById("bayar-antrian-uang").value = total || 0;
     document.getElementById("modal-bayar-antrian").style.display = "flex";
    }
    function tutupModalBayarAntrian() { document.getElementById("modal-bayar-antrian").style.display = "none"; orderAntrianBayarTarget = null; }
