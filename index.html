@@ -3422,7 +3422,24 @@
     } catch (_) {}
     return DEFAULT_WEB_APP_URL;
    }
-   function simpanDraftWebAppUrl_(val) {
+   
+function resetPinSessionForUrlChange_(newUrl, prevUrl) {
+  const prevNorm = String(prevUrl || "").trim();
+  const nextNorm = String(newUrl || "").trim();
+  if (!nextNorm || prevNorm === nextNorm) return;
+  try {
+    localStorage.removeItem(PIN_DAILY_DATE_KEY);
+    localStorage.removeItem(PIN_SESSION_TOKEN_KEY);
+    localStorage.removeItem(PIN_SESSION_KEY);
+    localStorage.removeItem("pos_pin");
+    localStorage.removeItem("pos_pin_hash");
+  } catch (_) {}
+  try {
+    if (typeof clearDailyPinSession_ === "function") clearDailyPinSession_();
+  } catch (_) {}
+}
+
+function simpanDraftWebAppUrl_(val) {
     const s = String(val || "").trim();
     try {
      if (isValidWebAppUrl_(s)) {
