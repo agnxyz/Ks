@@ -2546,6 +2546,42 @@
   border-radius: 8px !important;
   transition: background-color 0.15s ease !important;
 }
+
+/* Auto-scroll status text when overflowing */
+.header-sync-inline {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  align-items: center;
+}
+#sync-status-text {
+  display: inline-block;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 140px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+#sync-status-text.marquee-active {
+  text-overflow: clip;
+  display: inline-block;
+  position: relative;
+}
+#sync-status-text.marquee-active .marquee-track {
+  display: inline-block;
+  white-space: nowrap;
+  padding-right: 24px;
+  animation: posStatusMarquee var(--marquee-dur, 7s) linear infinite;
+}
+#sync-status-text.marquee-active:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes posStatusMarquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(calc(-1 * var(--marquee-shift, 60px))); }
+}
 </style>
  </head>
  <body class="pin-locked">
@@ -4422,7 +4458,46 @@
    function showToast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(showToast._timer); showToast._timer = setTimeout(() => (t.style.display = "none"), 2600); }
    function getAudioCtx() { if (!_audioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) _audioCtx = new Ctx(); } if (_audioCtx && _audioCtx.state === "suspended") _audioCtx.resume().catch(() => {}); return _audioCtx; }
    function mainkanSuaraNotif(jenis) { try { const ctx = getAudioCtx(); if (!ctx) return; const now = ctx.currentTime; const osc = ctx.createOscillator(), gain = ctx.createGain(); osc.frequency.setValueAtTime(jenis === "pesanan_baru" ? 880 : 784, now); gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25); osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.26); } catch (_) {} }
-   function setSyncIndicator(state, text) { document.getElementById("sync-dot").className = "sync-dot " + (state || ""); document.getElementById("sync-status-text").textContent = text; updateQueueButton(); }
+   function updateSyncStatusMarquee() {
+  const el = document.getElementById("sync-status-text");
+  if (!el) return;
+  el.classList.remove("marquee-active");
+  el.style.removeProperty("--marquee-shift");
+  el.style.removeProperty("--marquee-dur");
+  const rawText = (el.dataset.rawText !== undefined ? el.dataset.rawText : el.textContent) || "";
+  el.textContent = rawText;
+  requestAnimationFrame(() => {
+    const hostWidth = el.clientWidth;
+    if (!hostWidth || !rawText) return;
+    const probe = document.createElement("span");
+    probe.textContent = rawText;
+    probe.style.cssText = "position:fixed;left:-9999px;top:-9999px;white-space:nowrap;visibility:hidden;font:" + getComputedStyle(el).font;
+    document.body.appendChild(probe);
+    const fullWidth = probe.getBoundingClientRect().width;
+    document.body.removeChild(probe);
+    const overflow = Math.ceil(fullWidth - hostWidth);
+    if (overflow > 4) {
+      const shift = overflow + 24;
+      const dur = Math.max(4.5, Math.min(14, shift / 28));
+      el.innerHTML = `<span class="marquee-track">${escapeHtml(rawText)}</span>`;
+      el.style.setProperty("--marquee-shift", shift + "px");
+      el.style.setProperty("--marquee-dur", dur + "s");
+      el.classList.add("marquee-active");
+    }
+  });
+}
+function setSyncIndicator(state, text) {
+  const dot = document.getElementById("sync-dot");
+  const el = document.getElementById("sync-status-text");
+  if (dot) dot.className = "sync-dot " + (state || "");
+  if (el) {
+    el.dataset.rawText = text || "";
+    el.textContent = text || "";
+    updateSyncStatusMarquee();
+  }
+  updateQueueButton();
+}
+window.addEventListener("resize", () => { if (typeof updateSyncStatusMarquee === "function") updateSyncStatusMarquee(); });
    function ambilAntrean() { try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]"); } catch (_) { return []; } }
    function simpanAntrean(q) { try { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); } catch (_) {} updateQueueButton(); }
    function updateQueueButton() { const q = ambilAntrean(), btn = document.getElementById("btn-flush-queue"); if (!btn) return; btn.style.display = q.length > 0 ? "inline-block" : "none"; btn.textContent = `Kirim Antrean (${q.length})`; }
