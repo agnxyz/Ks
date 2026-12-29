@@ -2582,6 +2582,184 @@
   0% { transform: translateX(0); }
   100% { transform: translateX(calc(-1 * var(--marquee-shift, 60px))); }
 }
+
+/* Auto layout tab bars: 2 tabs fill width, >2 tabs enable horizontal scroll */
+.tabs,
+.subtab-bar,
+.subtab-bar-scroll,
+.pengaturan-subtabs-bar,
+.kasir-subtabs-bar {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  scrollbar-width: none !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+.tabs::-webkit-scrollbar,
+.subtab-bar::-webkit-scrollbar,
+.subtab-bar-scroll::-webkit-scrollbar,
+.pengaturan-subtabs-bar::-webkit-scrollbar,
+.kasir-subtabs-bar::-webkit-scrollbar {
+  display: none !important;
+}
+.tabs.tab-bar-fit,
+.subtab-bar.tab-bar-fit,
+.subtab-bar-scroll.tab-bar-fit,
+.pengaturan-subtabs-bar.tab-bar-fit,
+.kasir-subtabs-bar.tab-bar-fit,
+.tabs:not(:has(> :nth-child(3))),
+.subtab-bar:not(:has(> :nth-child(3))),
+.subtab-bar-scroll:not(:has(> :nth-child(3))),
+.pengaturan-subtabs-bar:not(:has(> :nth-child(3))),
+.kasir-subtabs-bar:not(:has(> :nth-child(3))) {
+  overflow-x: hidden !important;
+}
+.tabs.tab-bar-fit > button,
+.subtab-bar.tab-bar-fit > button,
+.subtab-bar-scroll.tab-bar-fit > button,
+.pengaturan-subtabs-bar.tab-bar-fit > button,
+.kasir-subtabs-bar.tab-bar-fit > button,
+.tabs:not(:has(> :nth-child(3))) > button,
+.subtab-bar:not(:has(> :nth-child(3))) > button,
+.subtab-bar-scroll:not(:has(> :nth-child(3))) > button,
+.pengaturan-subtabs-bar:not(:has(> :nth-child(3))) > button,
+.kasir-subtabs-bar:not(:has(> :nth-child(3))) > button {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+.tabs.tab-bar-scroll,
+.subtab-bar.tab-bar-scroll,
+.pengaturan-subtabs-bar.tab-bar-scroll,
+.kasir-subtabs-bar.tab-bar-scroll,
+.tabs:has(> :nth-child(3)),
+.subtab-bar:has(> :nth-child(3)),
+.pengaturan-subtabs-bar:has(> :nth-child(3)),
+.kasir-subtabs-bar:has(> :nth-child(3)) {
+  overflow-x: auto !important;
+}
+.tabs.tab-bar-scroll > button,
+.subtab-bar.tab-bar-scroll > button,
+.pengaturan-subtabs-bar.tab-bar-scroll > button,
+.kasir-subtabs-bar.tab-bar-scroll > button,
+.tabs:has(> :nth-child(3)) > button,
+.subtab-bar:has(> :nth-child(3)) > button,
+.pengaturan-subtabs-bar:has(> :nth-child(3)) > button,
+.kasir-subtabs-bar:has(> :nth-child(3)) > button {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+
+/* Unified Sub-Tab Styling: Same size, height, padding, font-size, radius, no SVG */
+.kasir-subtabs-bar,
+.subtab-bar,
+.subtab-bar-scroll,
+.pengaturan-subtabs-bar {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  background: var(--card, #ffffff) !important;
+  padding: 6px !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--border, #e2e8f0) !important;
+  margin-bottom: 12px !important;
+}
+.kasir-subtabs-bar > button,
+.subtab-bar > button,
+.subtab-bar-scroll > button,
+.pengaturan-subtabs-bar > button,
+.subtab-btn,
+.pengaturan-subtab-btn,
+#kasir-subtabs .pill-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 14px !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--muted, #64748b) !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+}
+.kasir-subtabs-bar > button.active,
+.subtab-bar > button.active,
+.subtab-bar-scroll > button.active,
+.pengaturan-subtabs-bar > button.active,
+.subtab-btn.active,
+.pengaturan-subtab-btn.active,
+#kasir-subtabs .pill-btn.active {
+  background: var(--primary, #2563eb) !important;
+  color: #ffffff !important;
+  border-color: var(--primary, #2563eb) !important;
+}
+.kasir-subtabs-bar > button svg,
+.subtab-bar > button svg,
+.subtab-bar-scroll > button svg,
+.pengaturan-subtabs-bar > button svg {
+  display: none !important;
+}
+
+/* Fix header overflow: allow status pill to shrink & expand over store name without clipping off-screen */
+.header {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-wrap: nowrap !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+}
+.header-brand {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+.header-brand h1 {
+  margin: 0 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.header-actions {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  overflow: hidden !important;
+}
+.header-sync-inline {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  padding: 3px 5px 3px 8px !important;
+  flex: 0 1 auto !important;
+}
+.header-sync-inline .sync-dot,
+.header-sync-inline .btn-queue,
+.header-sync-inline .btn-icon {
+  flex: 0 0 auto !important;
+}
+#sync-status-text {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
 </style>
  </head>
  <body class="pin-locked">
@@ -2733,6 +2911,11 @@
   </div>
   <!-- TAB 3: MASUK / KELUAR -->
   <div id="tab-catat" class="section">
+   <div class="pengaturan-subtabs-bar" id="catat-subtabs-bar">
+    <button type="button" class="pengaturan-subtab-btn active" id="btn-subtab-catat-form" onclick="gantiSubtabCatat('form', this)">Catatan Pengeluaran</button>
+    <button type="button" class="pengaturan-subtab-btn" id="btn-subtab-catat-daftar" onclick="gantiSubtabCatat('daftar', this)">Daftar Catatan</button>
+   </div>
+   <div id="subtab-catat-form">
    <div class="card">
     <div class="card-title"><span>Catat Pengeluaran / Pemasukan Lain</span></div>
     <label>Jenis Transaksi</label>
@@ -2765,6 +2948,8 @@
     </div>
     <div class="kasir-row-gap-md"><button class="btn btn-primary" id="btn-simpan-catat" onclick="simpanCatatanManual()">Simpan ke Spreadsheet</button><button type="button" class="btn kasir-btn-batal-edit btn-batal" id="btn-batal-edit-catat" onclick="batalEditCatatan()">Batalkan</button></div>
    </div>
+   </div>
+   <div id="subtab-catat-daftar" class="kasir-hidden">
    <div class="card">
     <div class="card-title">
      <span>Untung Lainnya & Pengeluaran</span>
@@ -2789,6 +2974,7 @@
      <button type="button" class="pill-btn" data-filter="pengeluaran" onclick="setFilterCatat('pengeluaran', this)">Pengeluaran</button>
     </div>
     <div id="daftar-catat-gabungan"></div>
+   </div>
    </div>
   </div>
   <!-- TAB 4: HUTANG -->
@@ -3237,10 +3423,10 @@
     <!-- TAB PENGATURAN (SUBTAB BERJEJER, BUKAN POPUP/DROPDOWN) -->
   <div id="tab-pengaturan" class="section">
    <div class="pengaturan-subtabs-bar" id="pengaturan-subtabs">
-    <button type="button" class="pengaturan-subtab-btn active" id="btn-cfg-toko" onclick="gantiSubTabPengaturan('toko')"><svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg><span>Toko &amp; Alur</span></button>
-    <button type="button" class="pengaturan-subtab-btn" id="btn-cfg-pembayaran" onclick="gantiSubTabPengaturan('pembayaran')"><svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg><span>Pembayaran</span></button>
-    <button type="button" class="pengaturan-subtab-btn" id="btn-cfg-pin" onclick="gantiSubTabPengaturan('pin')"><svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Ubah PIN</span></button>
-    <button type="button" class="pengaturan-subtab-btn" id="btn-cfg-reset" onclick="gantiSubTabPengaturan('reset')"><svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg><span>Reset Data</span></button>
+    <button type="button" class="pengaturan-subtab-btn active" id="btn-cfg-toko" onclick="gantiSubTabPengaturan('toko')">Toko &amp; Alur</button>
+    <button type="button" class="pengaturan-subtab-btn" id="btn-cfg-pembayaran" onclick="gantiSubTabPengaturan('pembayaran')">Pembayaran</button>
+    <button type="button" class="pengaturan-subtab-btn" id="btn-cfg-pin" onclick="gantiSubTabPengaturan('pin')">Ubah PIN</button>
+    <button type="button" class="pengaturan-subtab-btn" id="btn-cfg-reset" onclick="gantiSubTabPengaturan('reset')">Reset Data</button>
    </div>
 
    <div id="subtab-cfg-toko" class="card">
@@ -6284,7 +6470,7 @@ function normalisasiKategoriProduk(k) { return sanitizeKategoriProduk_(k); }
      const btnBatal = document.getElementById("btn-batal-edit-catat");
      if (btnBatal) btnBatal.style.display = "inline-flex";
      }
-     showToast("Data dimuat ke form edit. Klik Update Transaksi untuk menyimpan.");
+     if (typeof gantiSubtabCatat === "function") gantiSubtabCatat("form"); showToast("Data dimuat ke form edit. Klik Update Transaksi untuk menyimpan.");
      return;
     }
 
@@ -7144,6 +7330,157 @@ window.addEventListener("DOMContentLoaded", () => {
    })();
 
      if (typeof setGambarProdukForm === "function") setGambarProdukForm(document.getElementById("prod-gambar-data")?.value || "");
+  
+   function gantiSubtabCatat(mode, btn) {
+    const pForm = document.getElementById("subtab-catat-form");
+    const pDaftar = document.getElementById("subtab-catat-daftar");
+    const bForm = document.getElementById("btn-subtab-catat-form");
+    const bDaftar = document.getElementById("btn-subtab-catat-daftar");
+    const isDaftar = mode === "daftar";
+    if (pForm) pForm.classList.toggle("kasir-hidden", isDaftar);
+    if (pDaftar) pDaftar.classList.toggle("kasir-hidden", !isDaftar);
+    if (bForm) bForm.classList.toggle("active", !isDaftar);
+    if (bDaftar) bDaftar.classList.toggle("active", isDaftar);
+    if (btn && btn.classList) {
+     if (bForm) bForm.classList.remove("active");
+     if (bDaftar) bDaftar.classList.remove("active");
+     btn.classList.add("active");
+    }
+    if (isDaftar && typeof renderDaftarTabCatat === "function") {
+     renderDaftarTabCatat();
+    }
+   }
+
+  
+   function syncResponsiveTabBars_() {
+    const selectors = ".tabs, .subtab-bar, .subtab-bar-scroll, .pengaturan-subtabs-bar, .kasir-subtabs-bar";
+    document.querySelectorAll(selectors).forEach((bar) => {
+     const count = bar.querySelectorAll(":scope > button").length;
+     bar.classList.toggle("tab-bar-fit", count > 0 && count <= 2);
+     bar.classList.toggle("tab-bar-scroll", count > 2);
+    });
+   }
+   document.addEventListener("DOMContentLoaded", syncResponsiveTabBars_);
+
+  
+   (function initUniversalListHoldDetail() {
+    const HOLD_MS = 650;
+    let holdTimer = null;
+    let holdTriggered = false;
+    let holdTarget = null;
+
+    function resolveDetailAction(itemEl) {
+     if (!itemEl) return null;
+     // 1. Direct onclick / data-detail-fn if present
+     const trigger = itemEl.querySelector("[onclick*='bukaDetail'], [onclick*='bukaModalBayarAntrian']");
+     if (trigger) {
+      const oc = trigger.getAttribute("onclick") || "";
+      const mDiskon = oc.match(/bukaDetailDiskon\(['"]([^'"]+)['"]\)/);
+      if (mDiskon && typeof bukaDetailDiskon === "function") return () => bukaDetailDiskon(mDiskon[1]);
+      const mProd = oc.match(/bukaDetailProduk\(['"]([^'"]+)['"]\)/);
+      if (mProd && typeof bukaDetailProduk === "function") return () => bukaDetailProduk(mProd[1]);
+      const mTx = oc.match(/bukaDetailTransaksiBySeq\((\d+)\)/);
+      if (mTx && typeof bukaDetailTransaksiBySeq === "function") return () => bukaDetailTransaksiBySeq(Number(mTx[1]));
+      const mAnt = oc.match(/bukaDetailAntrianOrder\(['"]([^'"]+)['"]\)/);
+      if (mAnt && typeof bukaDetailAntrianOrder === "function") return () => bukaDetailAntrianOrder(mAnt[1]);
+      const mRekap = oc.match(/bukaDetailRekapAntrian\(['"]([^'"]+)['"]\)/);
+      if (mRekap && typeof bukaDetailRekapAntrian === "function") return () => bukaDetailRekapAntrian(mRekap[1]);
+      const mRiw = oc.match(/bukaDetailRiwayatAntrian\(['"]([^'"]+)['"]\)/);
+      if (mRiw && typeof bukaDetailRiwayatAntrian === "function") return () => bukaDetailRiwayatAntrian(mRiw[1]);
+      const mBb = oc.match(/bukaDetailBelumBayar\(['"]([^'"]+)['"]\)/);
+      if (mBb && typeof bukaDetailBelumBayar === "function") return () => bukaDetailBelumBayar(mBb[1]);
+     }
+     // 2. Container-based fallback matching
+     const container = itemEl.closest("#daftar-catat-gabungan, #riwayat-list, #daftar-untung-produk, #list-stok-produk, #list-aturan-diskon, #antrian-pesanan-list, #antrian-rekap-list, #antrian-riwayat-list, #list-belum-bayar-kasir, #hutang-list, [id*='hutang']");
+     if (!container) return null;
+     const cid = container.id || "";
+     if (cid === "list-stok-produk" && typeof bukaDetailProduk === "function") {
+      const id = itemEl.dataset.prodId || itemEl.dataset.id || "";
+      if (id) return () => bukaDetailProduk(id);
+     }
+     if (cid === "list-aturan-diskon" && typeof bukaDetailDiskon === "function") {
+      const id = itemEl.dataset.id || "";
+      if (id) return () => bukaDetailDiskon(id);
+     }
+     if ((cid === "daftar-catat-gabungan" || cid === "riwayat-list") && typeof bukaDetailTransaksiBySeq === "function") {
+      const seq = itemEl.dataset.seq;
+      if (seq !== undefined && seq !== "") return () => bukaDetailTransaksiBySeq(Number(seq));
+     }
+     if (cid === "daftar-untung-produk" && typeof bukaDetailUntungProduk === "function") {
+      const idx = itemEl.dataset.idx;
+      if (idx !== undefined && idx !== "") return () => bukaDetailUntungProduk(Number(idx));
+     }
+     if (cid === "antrian-pesanan-list" && typeof bukaDetailAntrianOrder === "function") {
+      const id = itemEl.dataset.id || "";
+      if (id) return () => bukaDetailAntrianOrder(id);
+     }
+     if (cid === "antrian-rekap-list" && typeof bukaDetailRekapAntrian === "function") {
+      const nama = itemEl.dataset.nama || "";
+      if (nama) return () => bukaDetailRekapAntrian(nama);
+     }
+     if (cid === "antrian-riwayat-list" && typeof bukaDetailRiwayatAntrian === "function") {
+      const id = itemEl.dataset.id || "";
+      if (id) return () => bukaDetailRiwayatAntrian(id);
+     }
+     if (cid === "list-belum-bayar-kasir" && typeof bukaDetailBelumBayar === "function") {
+      const id = itemEl.dataset.id || "";
+      if (id) return () => bukaDetailBelumBayar(id);
+     }
+     return null;
+    }
+
+    function clearHold() {
+     clearTimeout(holdTimer);
+     holdTimer = null;
+     holdTarget = null;
+    }
+
+    document.addEventListener("pointerdown", (e) => {
+     if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+     const itemEl = e.target.closest(".tx-item, .antrian-card, .rekap-item, .diskon-item, .belum-bayar-item, [data-detail-hold]");
+     if (!itemEl) return;
+     // Skip if already handled by Kasir product hold
+     if (itemEl.closest("#daftar-produk")) return;
+     const action = resolveDetailAction(itemEl);
+     if (!action) return;
+     clearHold();
+     holdTarget = itemEl;
+     holdTriggered = false;
+     holdTimer = setTimeout(() => {
+      if (holdTarget !== itemEl) return;
+      holdTriggered = true;
+      window._holdProdukSuppressClickUntil = Date.now() + 550;
+      action();
+     }, HOLD_MS);
+    }, { passive: true });
+
+    document.addEventListener("pointerup", clearHold, { passive: true });
+    document.addEventListener("pointercancel", clearHold, { passive: true });
+    document.addEventListener("pointermove", (e) => {
+     if (!holdTarget) return;
+     if (!e.target.closest || !holdTarget.contains(e.target)) clearHold();
+    }, { passive: true });
+
+    document.addEventListener("contextmenu", (e) => {
+     const itemEl = e.target.closest(".tx-item, .antrian-card, .rekap-item, .diskon-item, .belum-bayar-item, [data-detail-hold]");
+     if (!itemEl || itemEl.closest("#daftar-produk")) return;
+     const action = resolveDetailAction(itemEl);
+     if (!action) return;
+     e.preventDefault();
+     window._holdProdukSuppressClickUntil = Date.now() + 550;
+     action();
+    });
+
+    document.addEventListener("click", (e) => {
+     if (!holdTriggered && !(window._holdProdukSuppressClickUntil && Date.now() < window._holdProdukSuppressClickUntil)) return;
+     const itemEl = e.target.closest(".tx-item, .antrian-card, .rekap-item, .diskon-item, .belum-bayar-item, [data-detail-hold]");
+     if (!itemEl || itemEl.closest("#daftar-produk")) return;
+     e.preventDefault();
+     e.stopPropagation();
+     holdTriggered = false;
+    }, true);
+   })();
+
   </script>
  </body>
 </htm
