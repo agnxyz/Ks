@@ -4531,9 +4531,23 @@
     isPollingAntrian = true;
     try {
      const pin = (localStorage.getItem("pos_pin") || "").toString().trim();
-     const res = await fetch(`${WEB_APP_URL}?pin=${encodeURIComponent(pin)}&action=antrian&_t=${Date.now()}`, { redirect: "follow" });
+     const _sess = typeof getDailyPinSession_ === "function" ? getDailyPinSession_() : null;
+     const _tok = (_sess && _sess.token) ? `&session_token=${encodeURIComponent(_sess.token)}` : (localStorage.getItem(PIN_SESSION_TOKEN_KEY) ? `&session_token=${encodeURIComponent(localStorage.getItem(PIN_SESSION_TOKEN_KEY))}` : "");
+     const _cid = typeof getClientId_ === "function" ? `&client_id=${encodeURIComponent(getClientId_())}` : "";
+     const res = await fetch(`${WEB_APP_URL}?pin=${encodeURIComponent(pin)}${_tok}${_cid}&action=antrian&_t=${Date.now()}`, { redirect: "follow" });
      const data = await res.json();
-     if (data.status === "sukses" && Array.isArray(data.antrian)) { antrianMasak = data.antrian; simpanAntrianMasak(); renderAntrian(); }
+     if (data.status === "sukses" && Array.isArray(data.antrian)) {
+      const serverIds = new Set(data.antrian.map((o) => String(o.id)));
+      const merged = data.antrian.slice();
+      (antrianMasak || []).forEach((loc) => {
+       if (loc && loc.id && !serverIds.has(String(loc.id))) {
+        merged.push(loc);
+       }
+      });
+      antrianMasak = merged;
+      simpanAntrianMasak();
+      renderAntrian();
+     }
     } catch (_) {} finally { isPollingAntrian = false; }
    }
    function mulaiPollingAntrian() { hentikanPollingAntrian(); if (!document.hidden) muatAntrianSaja(); antrianPollTimer = setInterval(() => { if (!document.hidden && !isSyncing) muatAntrianSaja(); }, 12000); }
@@ -5250,8 +5264,9 @@
     }
     expandedItems.forEach((it) => { const p = produkList.find((x) => x.id === it.id); if (p) p.stok = Math.max(0, p.stok - it.qty); });
     if (masukAntrian && getModeUsaha() !== "sembako") {
-     const order = { id: "ANT-" + Date.now(), waktu: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }), atasNama, items: expandedItems.map((i) => ({ id: i.id, nama: i.nama, qty: i.qty })) };
+     const order = { id: "ANT-" + Date.now(), waktu: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }), atasNama, statusBayar: "Antri", items: expandedItems.map((i) => ({ id: i.id, nama: i.nama, qty: i.qty })) };
      antrianMasak.push(order); simpanAntrianMasak(); renderAntrian();
+     kirimKeSheet({ action: "tambah_antrian", ...order }, true);
     }
     const _nowStruk = new Date(), _tanggalStruk = _nowStruk.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" }), _jamStruk = _nowStruk.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
     tampilkanStruk({ toko: localStorage.getItem("pos_toko") || "Toko Saya", waktu: `${_tanggalStruk} ${_jamStruk}`, tanggal: _tanggalStruk, jam: _jamStruk, atasNama, items: expandedItems, subtotal, diskonRp, total: totalAkhir, metode, bayar: uangBayar, kembali: Math.max(0, uangBayar - totalAkhir), kurangBayar, qrisImg: metode === "QRIS" ? localStorage.getItem("pos_qris_img") || "" : "" });
@@ -6239,7 +6254,13 @@
     const today = getTanggalLokalKey();
     const unlockedDate = localStorage.getItem(PIN_DAILY_DATE_KEY);
     const pinSaved = (localStorage.getItem("pos_pin") || "").toString().trim();
-    return Boolean(unlockedDate === today && pinSaved);
+    const sess = typeof getDailyPinSession_ === "function" ? getDailyPinSession_() : null;
+    if (unlockedDate === today && pinSaved) return true;
+    if (sess && sess.verified && sess.tanggal === today) {
+     try { localStorage.setItem(PIN_DAILY_DATE_KEY, today); } catch (_) {}
+     return true;
+    }
+    return false;
    }
 
 
@@ -6600,18 +6621,27 @@
 
    function setDailyPinSession_(token) {
     const today = getTanggalLokalKey();
+    const cleanToken = String(token || "");
     const data = {
      tanggal: today,
      verified: true,
-     token: String(token || ""),
+     token: cleanToken,
      savedAt: Date.now()
     };
-    try { localStorage.setItem(PIN_SESSION_KEY, JSON.stringify(data)); } catch (_) {}
+    try {
+     localStorage.setItem(PIN_SESSION_KEY, JSON.stringify(data));
+     localStorage.setItem(PIN_DAILY_DATE_KEY, today);
+     if (cleanToken) localStorage.setItem(PIN_SESSION_TOKEN_KEY, cleanToken);
+    } catch (_) {}
     return data;
    }
 
    function clearDailyPinSession_() {
-    try { localStorage.removeItem(PIN_SESSION_KEY); } catch (_) {}
+    try {
+     localStorage.removeItem(PIN_SESSION_KEY);
+     localStorage.removeItem(PIN_DAILY_DATE_KEY);
+     localStorage.removeItem(PIN_SESSION_TOKEN_KEY);
+    } catch (_) {}
    }
 
    function setPinLockOverlayVisible_(visible) {
