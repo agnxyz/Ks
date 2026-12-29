@@ -5398,10 +5398,23 @@ window.addEventListener("resize", () => { if (typeof updateSyncStatusMarquee ===
     listEl.innerHTML = !rows.length ? `<div style="color:var(--muted); font-size:13px;">Belum ada transaksi pada filter ini.</div>` : rows.map(({ tx, idx, info }) => `<div class="tx-item tx-item-clickable"><div class="tx-detail-trigger" onclick="bukaDetailTransaksiBySeq(${tx._seq ?? idx}, 'laporan')"><div class="tx-title"><span class="badge-kat ${info.cls}">${info.badge}</span>${escapeHtml(tx.keterangan)}</div><div class="tx-meta">${formatTanggalSingkat(tx.waktu)} • ${tx.tipe} (${tx.metode})</div></div><div class="tx-right"><div class="tx-amount ${info.kat === "pengeluaran" ? "val-red" : "val-green"}">${info.kat === "pengeluaran" ? "-" : "+"}${formatRp(info.nominal)}</div></div></div>`).join("");
    }
 
-   function normalisasiKategoriProduk(k) { const s = String(k || "").trim(); return s || "Tanpa Kategori"; }
+   
+function isNumericPriceLikeCategory_(val) {
+  const s = String(val || "").trim();
+  if (!s) return false;
+  if (/^(rp\s*)?\d[\d.,\s]*$/i.test(s)) return true;
+  return false;
+}
+function sanitizeKategoriProduk_(val) {
+  const s = String(val || "").trim();
+  if (!s || isNumericPriceLikeCategory_(s)) return "Tanpa Kategori";
+  return s;
+}
+
+function normalisasiKategoriProduk(k) { return sanitizeKategoriProduk_(k); }
    function renderFilterKategoriKasir() {
     const bar = document.getElementById("filter-kategori-kasir"); if (!bar) return;
-    const katOrder = bacaDaftarKategori(), extraCats = Array.from(new Set((produkList || []).map((p) => normalisasiKategoriProduk(p.kategori)))).filter((k) => !katOrder.includes(k));
+    const katOrder = bacaDaftarKategori(), extraCats = Array.from(new Set((produkList || []).map((p) => sanitizeKategoriProduk_(p.kategori)))).filter((k) => !katOrder.includes(k) && k !== "Tanpa Kategori");
     const list = ["Semua", ...katOrder, ...extraCats];
     if (!list.includes(kategoriAktifKasir)) kategoriAktifKasir = "Semua";
     bar.innerHTML = list.map((kat) => { const safeJs = String(kat).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); return `<button type="button" class="kat-pill ${kategoriAktifKasir === kat ? "active" : ""}" onclick="pilihKategoriKasir('${safeJs}')">${escapeHtml(kat)}</button>`; }).join("");
@@ -5421,7 +5434,7 @@ window.addEventListener("resize", () => { if (typeof updateSyncStatusMarquee ===
    function pilihKategoriStok(kat) { kategoriAktifStok = kat || "Semua"; renderDaftarStok(); }
    function renderFilterKategoriStok() {
     const bar = document.getElementById("filter-kategori-stok"); if (!bar) return;
-    const katOrder = bacaDaftarKategori(), extraCats = Array.from(new Set((produkList || []).map((p) => normalisasiKategoriProduk(p.kategori)))).filter((k) => !katOrder.includes(k));
+    const katOrder = bacaDaftarKategori(), extraCats = Array.from(new Set((produkList || []).map((p) => sanitizeKategoriProduk_(p.kategori)))).filter((k) => !katOrder.includes(k) && k !== "Tanpa Kategori");
     const list = ["Semua", ...katOrder, ...extraCats];
     if (!list.includes(kategoriAktifStok)) kategoriAktifStok = "Semua";
     bar.innerHTML = list.map((kat) => { const safeJs = String(kat).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); return `<button type="button" class="kat-pill ${kategoriAktifStok === kat ? "active" : ""}" onclick="pilihKategoriStok('${safeJs}')">${escapeHtml(kat)}</button>`; }).join("");
@@ -6646,7 +6659,23 @@ window.addEventListener("resize", () => { if (typeof updateSyncStatusMarquee ===
     }, 30000);
    }
 
-   window.addEventListener("DOMContentLoaded", () => {
+   
+(function cleanNumericCategoriesOnBoot() {
+  try {
+    const keys = [typeof KATEGORI_STORAGE_KEY !== "undefined" ? KATEGORI_STORAGE_KEY : "pos_kategori_produk_v1", "pos_kategori_order_v1"];
+    keys.forEach((k) => {
+      const raw = localStorage.getItem(k);
+      if (!raw) return;
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) {
+        const cleaned = arr.map((x) => sanitizeKategoriProduk_(x)).filter((x) => x && x !== "Tanpa Kategori");
+        localStorage.setItem(k, JSON.stringify(Array.from(new Set(cleaned))));
+      }
+    });
+  } catch (_) {}
+})();
+
+window.addEventListener("DOMContentLoaded", () => {
     jadwalkanResetPinTengahMalam();
     if (!isValidWebAppUrl_(getWebAppUrl_())) { tampilkanPopupWebAppUrl(); } else if (!isPinUnlockedToday()) { tampilkanKunciPinHarian(); }
     sinkronInputWebAppUrl_();
