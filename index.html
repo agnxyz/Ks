@@ -238,6 +238,7 @@
    input,
    select {
     width: 100%;
+	height: 45px;
     padding: 10px 12px;
     border: 1px solid var(--border);
     border-radius: 8px;
@@ -448,11 +449,14 @@
    }
    .btn-outline {
     background: transparent;
-    border: 1.5px dashed #3b82f6;
+    border: 1.5px solid #3b82f6;
     color: var(--primary);
     margin-top: 8px;
     padding: 8px;
     font-size: 13px;
+   }
+   .btn-outline:hover {
+    border: 1.5px solid #000;
    }
    /* Grid produk & keranjang */
    .produk-grid {
@@ -2101,17 +2105,48 @@
     margin-bottom: 16px;
     line-height: 1.45;
    }
-   .pin-lock-input {
+   .pin-lock-wrap {
+    position: relative;
     width: 100%;
+    margin-top: 8px;
+   }
+   .pin-lock-input {
+    display: block;
+    width: 100%;
+    height: 45px;
     text-align: center;
-    font-size: 22px;
-    letter-spacing: 8px;
-    font-weight: 800;
-    padding: 12px 14px;
-    border: 1.5px solid #cbd5e1;
+	font-size: 14px;
+    padding: 10px 48px;
+    border: 1px solid #cbd5e1;
     border-radius: 12px;
     background: #f8fafc;
     color: #0f172a;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+   }
+   .pin-lock-input:focus {
+    border-color: #2563eb;
+   }
+   .pin-lock-eye-btn {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: transparent;
+    color: #64748b;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.15s ease, background-color 0.15s ease;
+   }
+   .pin-lock-eye-btn:hover {
+    color: #1e293b;
+    background: #e2e8f0;
    }
    .pin-lock-input:focus {
     border-color: #2563eb;
@@ -2155,15 +2190,16 @@
     text-align: left;
    }
    .webapp-url-badge {
-    display: inline-block;
+    display: inline;
     background: #fef2f2;
     color: #991b1b;
     border: 1px solid #fecaca;
     font-size: 11px;
     font-weight: 700;
-    padding: 4px 10px;
+	max-height: 30px;
+    padding: 8px 0;
     border-radius: 999px;
-    margin-bottom: 10px;
+    margin-bottom: 0;
    }
    .webapp-url-title {
     font-size: 18px;
@@ -2425,27 +2461,6 @@
     align-items: center;
     gap: 4px;
    }
-   .pin-lock-icon-wrap,
-   .webapp-url-icon-wrap {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 12px;
-   }
-   .pin-lock-icon-wrap {
-    background: #eff6ff;
-    color: #2563eb;
-    border: 1px solid #bfdbfe;
-   }
-   .webapp-url-icon-wrap {
-    background: #fef2f2;
-    color: #dc2626;
-    border: 1px solid #fecaca;
-    margin: 0 0 12px;
-   }
    .pin-lock-card,
    .webapp-url-card {
     border-radius: 18px;
@@ -2461,14 +2476,12 @@
   <!-- Popup URL Web App (muncul sebelum PIN jika URL belum terpasang) -->
   <div id="webapp-url-overlay" role="dialog" aria-modal="true" aria-labelledby="webapp-url-title">
    <div class="webapp-url-card">
-    <div class="webapp-url-icon-wrap"><svg class="ui-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
-    <div class="webapp-url-badge">Konfigurasi Awal • Wajib</div>
     <div class="webapp-url-title" id="webapp-url-title">URL Web App Belum Terpasang</div>
-    <div class="webapp-url-sub">Masukkan URL Google Apps Script Web App (<code>https://script.google.com/macros/s/.../exec</code>) terlebih dahulu sebelum memasukkan PIN.</div>
+    <div class="webapp-url-sub">Masukkan URL Google Apps Script (<code>https://script.google.com/macros/s/.../exec</code>).</div>
     <label for="webapp-url-input" class="kasir-mt-0">URL Web App</label>
     <input type="url" id="webapp-url-input" placeholder="https://script.google.com/macros/s/.../exec" onkeydown="if(event.key==='Enter'){event.preventDefault();simpanWebAppUrlPopup();}" />
     <div id="webapp-url-error" class="webapp-url-error"></div>
-    <button type="button" class="btn btn-primary" id="btn-simpan-webapp-url" onclick="simpanWebAppUrlPopup()">Simpan &amp; Lanjut ke PIN</button>
+    <button type="button" class="btn btn-primary" id="btn-simpan-webapp-url" onclick="simpanWebAppUrlPopup()">Simpan</button>
     <button type="button" class="btn btn-outline" style="margin-top:8px;width:100%;" onclick="tutupPopupWebAppUrlOffline()">Tutup (Mode Offline)</button>
    </div>
   </div>
@@ -2476,16 +2489,19 @@
   <!-- Full-screen PIN Lock Overlay (Reset setiap tengah malam) -->
   <div id="pin-lock-overlay" role="dialog" aria-modal="true" aria-labelledby="pin-lock-title">
    <div class="pin-lock-card">
-    <div class="pin-lock-icon-wrap"><svg class="ui-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
-    <div class="pin-lock-badge">Kunci Harian • Reset 00:00</div>
     <div class="pin-lock-title" id="pin-lock-title">Masukkan PIN Akses</div>
-    <div class="pin-lock-sub">Sesi PIN berlaku untuk hari ini (<span id="pin-lock-date">-</span>) dan otomatis dikunci ulang setiap tengah malam.</div>
-    <input type="password" id="pin-lock-input" class="pin-lock-input" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="••••••" onkeydown="if(event.key==='Enter'){event.preventDefault();verifikasiPinHarian();}" />
-    <div class="kasir-row-inline-sm kasir-mt-8" style="justify-content:center;">
-     <button type="button" class="btn-toggle-pin" id="btn-toggle-lock-pin" onclick="toggleLockPinVisibility()">Tampilkan PIN</button>
+    <div class="pin-lock-sub">Sesi PIN berlaku untuk hari ini <span id="pin-lock-date">-</span>.</div>
+    <div class="pin-lock-wrap">
+     <input type="password" id="pin-lock-input" class="pin-lock-input" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Masukan PIN" onkeydown="if(event.key==='Enter'){event.preventDefault();verifikasiPinHarian();}" />
+     <button type="button" class="pin-lock-eye-btn" id="btn-toggle-lock-pin" onclick="toggleLockPinVisibility()" aria-label="Tampilkan PIN" title="Tampilkan PIN">
+      <svg id="icon-lock-eye" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+       <circle cx="12" cy="12" r="3"/>
+      </svg>
+     </button>
     </div>
     <div id="pin-lock-error" class="pin-lock-error"></div>
-    <button type="button" class="btn btn-primary" id="btn-submit-pin-harian" onclick="verifikasiPinHarian()">Masuk Aplikasi</button>
+    <button type="button" class="btn btn-primary" id="btn-submit-pin-harian" onclick="verifikasiPinHarian()">Masuk</button>
    </div>
   </div>
 
@@ -3103,28 +3119,25 @@
       <select id="input-mode-usaha" onchange="onModeUsahaChange()"><option value="kuliner">Kuliner</option><option value="sembako">Toko Sembako</option></select>
       <label>Alur Pemesanan &amp; Pembayaran</label>
       <select id="input-alur-pesan"><option value="bayar_dulu">Bayar dulu baru antri</option><option value="makan_dulu">Makan dulu baru bayar</option></select>
+	        <label>Scan Barcode / QR (SKU)</label>
+      <select id="input-scan-sku-aktif">
+       <option value="aktif">Aktif</option>
+       <option value="nonaktif">Nonaktif</option>
+      </select>
       <label>URL Web App Google Apps Script</label>
       <div class="pin-row">
        <input type="url" id="input-webapp-url" placeholder="https://script.google.com/macros/s/.../exec" oninput="simpanDraftWebAppUrl_(this.value)" onchange="simpanDraftWebAppUrl_(this.value)" />
        <button type="button" class="btn-toggle-pin" onclick="resetWebAppUrlPopup()">Reset</button>
       </div>
-      <label>Scan Barcode / QR (SKU)</label>
-      <select id="input-scan-sku-aktif">
-       <option value="aktif">Aktif</option>
-       <option value="nonaktif">Nonaktif</option>
-      </select>
    </div>
 
    <div id="subtab-cfg-pembayaran" class="card kasir-hidden">
-    <div class="card-title">Pembayaran (QRIS &amp; Rekening)</div>
-    <div style="margin-top:4px;">
-     <div class="card-title" style="margin-bottom:8px;font-size:13px;">Gambar QRIS Default</div>
-     <label class="kasir-mt-0">Upload Gambar QRIS (Opsional)</label>
+    <div class="card-title">Tambah Pembayaran</div>
+     <label>Gambar QRIS</label>
+     <div id="qris-preview-setting" class="qris-preview-wrap" style="margin-top: 4px; margin-bottom: 8px;"></div>
      <input type="file" id="setting-qris-file" accept="image/*" onchange="handleQrisUpload(event, true)" />
-     <div id="qris-preview-setting" class="qris-preview-wrap"></div>
-    </div>
     <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
-     <div class="card-title" style="margin-bottom:8px;font-size:13px;">No Rekening</div>
+     <label>No Rekening</label>
      <div id="list-rekening-setting"></div>
      <button type="button" class="btn btn-outline kasir-mt-8" onclick="tambahBarisRekening()">+ Tambah No. Rekening</button>
     </div>
@@ -3141,11 +3154,11 @@
     <div class="card-title">Reset Semua Data</div>
     <div class="kasir-reset-hint">Menghapus seluruh transaksi, hutang, pengeluaran, untung lainnya, riwayat pemesanan & masakan, antrian, dan mengosongkan stok produk.</div>
       <label class="kasir-mt-0">Konfirmasi Ulang PIN</label><input type="password" id="reset-confirm-pin" inputmode="numeric" autocomplete="off" placeholder="Masukkan PIN untuk konfirmasi" />
-      <button type="button" class="btn kasir-btn-reset-danger" onclick="konfirmasiResetSemuaData()">Reset Semua Transaksi &amp; Stok</button>
+      <button type="button" class="btn kasir-btn-reset-danger" onclick="konfirmasiResetSemuaData()">Reset Semua</button>
    </div>
 
    <div class="card">
-    <button class="btn btn-primary" onclick="simpanPengaturan()"><svg class="ui-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span>Simpan &amp; Masuk</span></button>
+    <button class="btn btn-primary" onclick="simpanPengaturan()"><svg class="ui-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span>Simpan</span></button>
     <div class="kasir-grid-2-mt8" style="grid-template-columns:1fr;">
      <button class="btn kasir-btn-close-xs btn-tutup" onclick="tutupPengaturan()">Kembali ke Kasir</button>
     </div>
@@ -3244,14 +3257,19 @@
      <span id="pin-simpan-title">Konfirmasi PIN Keamanan</span>
      <button type="button" class="btn-icon kasir-btn-x-sm btn-tutup" onclick="tutupPopupPinSimpanPengaturan()">✕</button>
     </div>
-    <p style="font-size:13px;color:var(--muted);margin:0 0 12px 0;">Masukkan PIN keamanan saat ini untuk menyimpan perubahan pengaturan.</p>
-    <div class="pin-row" style="margin-bottom:12px;">
-     <input type="password" id="popup-input-pin-simpan" inputmode="numeric" autocomplete="off" placeholder="Masukkan PIN saat ini" onkeydown="if(event.key==='Enter'){event.preventDefault();konfirmasiPopupPinSimpanPengaturan();}" />
-     <button type="button" class="btn-toggle-pin" id="btn-toggle-popup-pin" onclick="togglePopupPinVisibility()">Lihat</button>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 12px 0;line-height:1.45;">Masukkan PIN keamanan saat ini untuk menyimpan perubahan pengaturan.</p>
+    <div class="pin-lock-wrap" style="margin-top:0;margin-bottom:12px;">
+     <input type="password" id="popup-input-pin-simpan" inputmode="numeric" autocomplete="off" placeholder="Masukkan PIN saat ini" style="padding-right:48px;" onkeydown="if(event.key==='Enter'){event.preventDefault();konfirmasiPopupPinSimpanPengaturan();}" />
+     <button type="button" class="pin-lock-eye-btn" id="btn-toggle-popup-pin" onclick="togglePopupPinVisibility()" aria-label="Tampilkan PIN" title="Tampilkan PIN">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+       <circle cx="12" cy="12" r="3"/>
+      </svg>
+     </button>
     </div>
     <div id="popup-pin-simpan-error" style="display:none;color:#dc2626;font-size:12px;margin-bottom:10px;font-weight:600;"></div>
-    <button type="button" class="btn btn-primary" onclick="konfirmasiPopupPinSimpanPengaturan()">Simpan Pengaturan</button>
-    <button type="button" class="btn btn-outline" style="margin-top:8px;width:100%;" onclick="tutupPopupPinSimpanPengaturan()">Batal</button>
+    <button type="button" class="btn btn-primary" style="margin-top:4px;" onclick="konfirmasiPopupPinSimpanPengaturan()">Simpan Pengaturan</button>
+    <button type="button" class="btn btn-outline btn-tutup" style="margin-top:8px;width:100%;" onclick="tutupPopupPinSimpanPengaturan()">Batal</button>
    </div>
   </div>
 
@@ -4611,7 +4629,7 @@
    }
    function renderQrisPreview(id, dataUrl, isSetting) {
     const el = document.getElementById(id); if (!el) return;
-    el.innerHTML = dataUrl ? `<img src="${dataUrl}" class="qris-preview-img" alt="QRIS">${isSetting ? `<div style="margin-top:6px"><button type="button" class="rp-chip clear" onclick="qrisSettingDraftDataUrl='';renderQrisPreview('qris-preview-setting','',true)">Hapus QRIS</button></div>` : ""}` : `<div style="font-size:11px; color:var(--muted);">Belum ada gambar QRIS di Pengaturan.</div>`;
+    el.innerHTML = dataUrl ? `<img src="${dataUrl}" class="qris-preview-img" alt="QRIS">${isSetting ? `<div style="margin:16px"><button type="button" class="rp-chip clear" onclick="qrisSettingDraftDataUrl='';renderQrisPreview('qris-preview-setting','',true)">Hapus QRIS</button></div>` : ""}` : `<div style="font-size:11px; color:var(--muted);margin:16px;">Belum ada gambar QRIS.</div>`;
    }
    async function handleBuktiHutangUpload(e) { const f = e.target.files?.[0]; if (f) { buktiHutangDataUrl = await compressImageToDataUrl(f, 640); renderBuktiHutangPreview(); } }
    function renderBuktiHutangPreview() { const el = document.getElementById("hutang-bukti-preview"); if (el) el.innerHTML = buktiHutangDataUrl ? `<img src="${buktiHutangDataUrl}" class="qris-preview-img" alt="Bukti">` : ""; }
@@ -4633,7 +4651,7 @@
    function simpanDaftarRekening(list) { const clean = (Array.isArray(list) ? list : []).filter((r) => r.bank || r.no || r.an); try { localStorage.setItem(REKENING_LIST_KEY, JSON.stringify(clean)); } catch (_) {} return clean; }
    function renderRekeningSettingList() {
     const el = document.getElementById("list-rekening-setting"); if (!el) return;
-    el.innerHTML = !rekeningDraftList.length ? `<div style="font-size:12px;color:var(--muted);">Belum ada rekening.</div>` : rekeningDraftList.map((r, i) => `<div style="border:1px solid var(--border);border-radius:9px;padding:9px;margin-bottom:8px;background:#f8fafc;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><b>Rekening #${i + 1}</b><button type="button" class="btn-del-x" onclick="rekeningDraftList.splice(${i},1);renderRekeningSettingList()">✕</button></div><input type="text" value="${escapeHtml(r.bank || "")}" placeholder="Bank" oninput="rekeningDraftList[${i}].bank=this.value"><input type="text" value="${escapeHtml(r.no || "")}" placeholder="No. Rekening" style="margin-top:6px" oninput="rekeningDraftList[${i}].no=this.value"><input type="text" value="${escapeHtml(r.an || "")}" placeholder="Atas Nama" style="margin-top:6px" oninput="rekeningDraftList[${i}].an=this.value"></div>`).join("");
+    el.innerHTML = !rekeningDraftList.length ? `<div style="font-size:11px;color:var(--muted);text-align:center;margin:16px;">Belum ada no rekening.</div>` : rekeningDraftList.map((r, i) => `<div style="border:1px solid var(--border);border-radius:9px;padding:9px;margin-bottom:8px;background:#f8fafc;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><b>Rekening #${i + 1}</b><button type="button" class="btn-del-x" onclick="rekeningDraftList.splice(${i},1);renderRekeningSettingList()">✕</button></div><input type="text" value="${escapeHtml(r.bank || "")}" placeholder="Bank" oninput="rekeningDraftList[${i}].bank=this.value"><input type="text" value="${escapeHtml(r.no || "")}" placeholder="No. Rekening" style="margin-top:6px" oninput="rekeningDraftList[${i}].no=this.value"><input type="text" value="${escapeHtml(r.an || "")}" placeholder="Atas Nama" style="margin-top:6px" oninput="rekeningDraftList[${i}].an=this.value"></div>`).join("");
    }
    function tambahBarisRekening() { rekeningDraftList.push({ bank: "", no: "", an: "" }); renderRekeningSettingList(); }
    function buildRekeningHtml(list) { return list.map((r) => `<div style="padding:8px 0;border-top:1px dashed var(--border);"><b>${escapeHtml(r.bank || "")}</b><div style="font-size:20px;font-weight:900;">${escapeHtml(r.no || "-")}</div><div style="font-size:12px;color:var(--muted);">A/N ${escapeHtml(r.an || "")}</div></div>`).join(""); }
@@ -4711,13 +4729,17 @@
     const tabBtn = document.getElementById("tab-btn-pengaturan"); gantiTab("pengaturan", tabBtn); gantiSubTabPengaturan("toko");
    }
    function tutupPengaturan() { tutupSemuaTabPengaturan(); const kasirBtn = document.querySelector('.tab-btn[onclick*="\'kasir\'"]'); gantiTab("kasir", kasirBtn); }
+   const POPUP_PIN_EYE_OPEN_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+   const POPUP_PIN_EYE_OFF_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>';
    function togglePopupPinVisibility() {
     const i = document.getElementById("popup-input-pin-simpan");
     const b = document.getElementById("btn-toggle-popup-pin");
     if (!i || !b) return;
     const show = i.type === "password";
     i.type = show ? "text" : "password";
-    b.textContent = show ? "Sembunyi" : "Lihat";
+    b.setAttribute("aria-label", show ? "Sembunyikan PIN" : "Tampilkan PIN");
+    b.setAttribute("title", show ? "Sembunyikan PIN" : "Tampilkan PIN");
+    b.innerHTML = show ? POPUP_PIN_EYE_OFF_SVG : POPUP_PIN_EYE_OPEN_SVG;
    }
    function bukaPopupPinSimpanPengaturan() {
     const m = document.getElementById("modal-pin-simpan-pengaturan");
@@ -4725,7 +4747,12 @@
     const err = document.getElementById("popup-pin-simpan-error");
     if (err) { err.style.display = "none"; err.textContent = ""; }
     if (inp) { inp.value = ""; inp.type = "password"; }
-    const b = document.getElementById("btn-toggle-popup-pin"); if (b) b.textContent = "Lihat";
+    const b = document.getElementById("btn-toggle-popup-pin");
+    if (b) {
+     b.setAttribute("aria-label", "Tampilkan PIN");
+     b.setAttribute("title", "Tampilkan PIN");
+     b.innerHTML = POPUP_PIN_EYE_OPEN_SVG;
+    }
     if (m) m.style.display = "flex";
     setTimeout(() => { if (inp) inp.focus(); }, 80);
    }
@@ -4991,7 +5018,7 @@
     sinkronProdukOrderDenganList(); renderFilterKategoriStok();
     const c = document.getElementById("list-stok-produk"); if (!c) return;
     const listStok = produkList.filter((p) => kategoriAktifStok === "Semua" || normalisasiKategoriProduk(p.kategori) === kategoriAktifStok);
-    c.innerHTML = !listStok.length ? `<div style="font-size:13px; color:var(--muted);">Belum ada produk.</div>` : listStok.map((p) => `<div class="tx-item tx-item-clickable"><div class="tx-detail-trigger" onclick="bukaDetailProduk('${escapeHtml(p.id)}')"><div class="tx-title">${escapeHtml(p.nama)}<span class="produk-kategori" style="margin-left:6px;line-height:20px;">${escapeHtml(normalisasiKategoriProduk(p.kategori))}</span></div><div class="tx-meta">${(p.barcode || p.sku) ? `SKU: <b>${escapeHtml(p.barcode || p.sku)}</b> | ` : ""}Jual: ${formatRp(p.harga)} | Modal: ${formatRp(p.modal)} | <b>Stok: ${p.stok}</b></div></div></div>`).join("");
+    c.innerHTML = !listStok.length ? `<div style="font-size:13px; color:var(--muted);">Belum ada produk.</div>` : listStok.map((p) => `<div class="tx-item tx-item-clickable"><div class="tx-detail-trigger" onclick="bukaDetailProduk('${escapeHtml(p.id)}')"><div class="tx-title">${escapeHtml(p.nama)}</div><div class="produk-kategori" style="margin:6px 0 0;">${escapeHtml(normalisasiKategoriProduk(p.kategori))}</div><div class="tx-meta">${(p.barcode || p.sku) ? `SKU: <b>${escapeHtml(p.barcode || p.sku)}</b> | ` : ""}Jual: ${formatRp(p.harga)} | Modal: ${formatRp(p.modal)} | <b>Stok: ${p.stok}</b></div></div></div>`).join("");
    }
 
    function mulaiHoldProduk(event, id) { _holdProdukTriggered = false; clearTimeout(_holdProdukTimer); _holdProdukTimer = setTimeout(() => { _holdProdukTriggered = true; _holdProdukSuppressClickUntil = Date.now() + 500; bukaDetailProduk(id); }, 700); }
@@ -6148,14 +6175,6 @@
    const PIN_SESSION_TOKEN_KEY = "pos_session_token_v1";
    let _pinVerifying = false;
 
-   function getClientId_() {
-    let cid = localStorage.getItem(CLIENT_ID_KEY);
-    if (!cid) {
-     cid = "cli_" + Math.random().toString(36).slice(2, 12) + "_" + Date.now().toString(36);
-     localStorage.setItem(CLIENT_ID_KEY, cid);
-    }
-    return cid;
-   }
 
    function isPinUnlockedToday() {
     const today = getTanggalLokalKey();
@@ -6164,14 +6183,6 @@
     return Boolean(unlockedDate === today && pinSaved);
    }
 
-   function toggleLockPinVisibility() {
-    const inp = document.getElementById("pin-lock-input");
-    const btn = document.getElementById("btn-toggle-lock-pin");
-    if (!inp) return;
-    const show = inp.type === "password";
-    inp.type = show ? "text" : "password";
-    if (btn) btn.textContent = show ? "Sembunyikan PIN" : "Tampilkan PIN";
-   }
 
    function tampilkanKunciPinHarian(pesanError = "") {
     const overlay = document.getElementById("pin-lock-overlay");
@@ -6206,52 +6217,6 @@
     document.body.classList.remove("pin-locked");
    }
 
-   async function verifikasiPinHarian() {
-    if (_pinVerifying) return;
-    const inp = document.getElementById("pin-lock-input");
-    const btn = document.getElementById("btn-submit-pin-harian");
-    const errEl = document.getElementById("pin-lock-error");
-    const pin = (inp?.value || "").trim();
-    if (!pin || pin.length < 4) {
-     if (errEl) { errEl.textContent = "Masukkan PIN minimal 4 karakter/angka."; errEl.style.display = "block"; }
-     return;
-    }
-    if (!WEB_APP_URL || WEB_APP_URL.indexOf("TEMPEL_URL_") === 0) {
-     localStorage.setItem("pos_pin", pin);
-     localStorage.setItem(PIN_DAILY_DATE_KEY, getTanggalLokalKey());
-     bukaKunciPinHarian();
-     return;
-    }
-    _pinVerifying = true;
-    if (btn) { btn.disabled = true; btn.textContent = "Memeriksa PIN..."; }
-    if (errEl) errEl.style.display = "none";
-    try {
-     const res = await fetchWithTimeout(`${WEB_APP_URL}?action=verify_pin&pin=${encodeURIComponent(pin)}&client_id=${encodeURIComponent(getClientId_())}&_t=${Date.now()}`, { redirect: "follow" }, 12000);
-     const data = await res.json();
-     if (data && data.status === "sukses") {
-      localStorage.setItem("pos_pin", pin);
-      localStorage.setItem(PIN_DAILY_DATE_KEY, getTanggalLokalKey());
-      if (data.session_token) localStorage.setItem(PIN_SESSION_TOKEN_KEY, data.session_token);
-      bukaKunciPinHarian();
-      muatData(true);
-     } else {
-      if (errEl) { errEl.textContent = data?.message || "PIN tidak valid."; errEl.style.display = "block"; }
-     }
-    } catch (_) {
-     // Fallback offline jika sebelumnya sudah pernah menyimpan PIN di perangkat ini
-     const prevPin = (localStorage.getItem("pos_pin") || "").trim();
-     if (prevPin && prevPin === pin) {
-      localStorage.setItem(PIN_DAILY_DATE_KEY, getTanggalLokalKey());
-      bukaKunciPinHarian();
-     } else if (errEl) {
-      errEl.textContent = "Gagal memverifikasi PIN ke server (periksa koneksi).";
-      errEl.style.display = "block";
-     }
-    } finally {
-     _pinVerifying = false;
-     if (btn) { btn.disabled = false; btn.textContent = "Masuk Aplikasi"; }
-    }
-   }
 
    function jadwalkanResetPinTengahMalam() {
     setInterval(() => {
@@ -6620,7 +6585,11 @@
     if (!inp || !btn) return;
     const show = inp.type === "password";
     inp.type = show ? "text" : "password";
-    btn.textContent = show ? "Sembunyikan PIN" : "Tampilkan PIN";
+    btn.setAttribute("aria-label", show ? "Sembunyikan PIN" : "Tampilkan PIN");
+    btn.setAttribute("title", show ? "Sembunyikan PIN" : "Tampilkan PIN");
+    btn.innerHTML = show
+     ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>'
+     : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
    }
 
    async function verifikasiPinHarian() {
