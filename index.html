@@ -2631,7 +2631,7 @@
     <label id="label-ket-catat">Keterangan</label>
     <input type="text" id="ket-catat" placeholder="Contoh: Beli kemasan / Token listrik" />
     <label id="label-nom-catat">Nominal (Rp)</label>
-    <input type="number" id="nom-catat" placeholder="Contoh: 50.000,00" />
+    <input type="text" inputmode="decimal" id="nom-catat" data-nominal="1" placeholder="Contoh: 50.000" />
     <div class="quick-rp">
      <button type="button" class="rp-chip" onclick="tambahNominalCatat(10000)">+Rp10.000,00</button>
      <button type="button" class="rp-chip" onclick="tambahNominalCatat(20000)">+Rp20.000,00</button>
@@ -2793,8 +2793,8 @@
      <label>Kategori Produk</label><input type="hidden" id="prod-kategori" value="Makanan" />
      <div id="prod-kategori-chips" class="kasir-style-7"></div>
      <div class="row-2">
-      <div><label>Harga Jual (Rp)</label><input type="number" id="prod-harga" placeholder="Nominal" /></div>
-      <div><label>Modal / HPP (Rp)</label><input type="number" id="prod-modal" placeholder="Nominal" /></div>
+      <div><label>Harga Jual (Rp)</label><input type="text" inputmode="decimal" id="prod-harga" data-nominal="1" placeholder="Nominal" /></div>
+      <div><label>Modal / HPP (Rp)</label><input type="text" inputmode="decimal" id="prod-modal" data-nominal="1" placeholder="Nominal" /></div>
      </div>
      <label>Stok Awal</label><input type="number" id="prod-stok" placeholder="0" />
      <div class="quick-rp">
@@ -2831,10 +2831,10 @@
      </select>
      <div id="wrap-diskon-nominal" class="mode-rp">
       <label id="label-diskon-nilai" class="kasir-mt-8">Nilai Diskon (Rp)</label>
-      <div class="diskon-input-wrap"><input type="number" id="nilai-diskon" placeholder="0,00" min="0" /></div>
+      <div class="diskon-input-wrap"><input type="text" inputmode="decimal" id="nilai-diskon" data-nominal="1" placeholder="0" /></div>
       <div class="diskon-mode-hint" id="hint-diskon-mode"></div>
       <label id="label-diskon-max" class="kasir-mt-8">Maksimal Potongan, 0/kosong=tanpa batas (Rp)</label>
-      <div class="diskon-input-wrap"><input type="number" id="diskon-max-nominal" placeholder="0,00" min="0" /></div>
+      <div class="diskon-input-wrap"><input type="text" inputmode="decimal" id="diskon-max-nominal" data-nominal="1" placeholder="0" /></div>
      </div>
      <div id="wrap-diskon-bogo" class="kasir-style-9">
       <div class="row-2">
@@ -2858,7 +2858,7 @@
       <div id="wrap-diskon-min-beli-input" class="kasir-style-12">
        <label for="diskon-min-beli" id="label-diskon-min-beli" class="kasir-label-dark">Minimal Pembelian (Rp)</label>
        <div class="kasir-row-inline-sm">
-        <input type="text" inputmode="decimal" id="diskon-min-beli" placeholder="0,00" class="kasir-style-13" />
+        <input type="text" inputmode="decimal" id="diskon-min-beli" data-nominal="1" placeholder="0" class="kasir-style-13" />
         <button type="button" class="btn kasir-btn-clear-sm" onclick="clearDiskonMinBeli()">Hapus</button>
        </div>
       </div>
@@ -2981,7 +2981,7 @@
      <div id="rekening-popup-box" class="rekening-box kasir-hidden"></div>
      <div id="bayar-tunai-wrap">
       <label>Uang Diterima (Rp)</label>
-      <input type="number" id="uang-bayar" placeholder="0" oninput="hitungKembalian()" />
+      <input type="text" inputmode="decimal" id="uang-bayar" data-nominal="1" placeholder="0" oninput="hitungKembalian()" />
       <div class="quick-rp">
        <button type="button" class="rp-chip pas" onclick="setBayarPas()">Uang Pas</button>
        <button type="button" class="rp-chip" onclick="tambahBayar(5000)">+Rp5.000,00</button>
@@ -3057,7 +3057,7 @@
     </div>
     <div id="bayar-antrian-tunai-wrap">
      <label>Uang Diterima (Rp)</label>
-     <input type="number" id="bayar-antrian-uang" placeholder="0" oninput="hitungKembalianAntrian()" />
+     <input type="text" inputmode="decimal" id="bayar-antrian-uang" data-nominal="1" placeholder="0" oninput="hitungKembalianAntrian()" />
      <div class="quick-rp">
       <button type="button" class="rp-chip pas" onclick="setBayarAntrianPas()">Uang Pas</button>
       <button type="button" class="rp-chip" onclick="tambahBayarAntrian(10000)">+Rp10.000,00</button>
@@ -3187,7 +3187,7 @@
     <div id="bayar-hutang-ringkasan" class="kasir-hutang-card"></div>
     <div id="wrap-opsi-cicil-input" class="kasir-hidden">
      <label class="kasir-mt-0">Nominal Cicilan (Rp)</label>
-     <input type="number" id="opsi-hutang-nominal" placeholder="Masukkan nominal cicilan" oninput="updateEstimasiOpsiHutang()" />
+     <input type="text" inputmode="decimal" id="opsi-hutang-nominal" data-nominal="1" placeholder="Masukkan nominal cicilan" oninput="updateEstimasiOpsiHutang()" />
      <div class="quick-rp"><button type="button" class="rp-chip clear" onclick="resetNominalOpsiHutang()">Reset</button></div>
      <div class="kasir-mt-8"><div id="opsi-hutang-rekom-cicil" class="quick-rp kasir-mt-0"></div></div>
     </div>
@@ -3416,14 +3416,73 @@
     const s = String(val ?? "").trim();
     if (!s) return 0;
     const clean = s.replace(/[^\d,.-]/g, "");
+    if (!clean) return 0;
     if (clean.indexOf(",") !== -1 && clean.indexOf(".") !== -1) {
      return Number(clean.replace(/\./g, "").replace(",", ".")) || 0;
     }
     if (clean.indexOf(",") !== -1) {
      return Number(clean.replace(",", ".")) || 0;
     }
+    if (/^-?\d{1,3}(\.\d{3})+$/.test(clean)) {
+     return Number(clean.replace(/\./g, "")) || 0;
+    }
     return Number(clean) || 0;
    }
+
+   function formatRibuanInput(val) {
+    if (val === null || val === undefined || val === "") return "";
+    const n = parseNominalId(val);
+    if (!isFinite(n) || n === 0) return String(val).trim() === "0" ? "0" : "";
+    const parts = String(n).split(".");
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return parts.join(",");
+   }
+
+   function formatInputNominalEl(el) {
+    if (!el) return;
+    if (el.id === "nilai-diskon" && document.getElementById("diskon-jenis")?.value === "persen") return;
+    if (el.id === "diskon-min-beli") {
+     const j = document.getElementById("diskon-jenis")?.value || "rp";
+     if (typeof isMinBeliQtyMode === "function" && isMinBeliQtyMode(j)) return;
+    }
+    const raw = String(el.value || "");
+    if (!raw) return;
+    const neg = raw.trim().startsWith("-");
+    const hasComma = raw.indexOf(",") !== -1;
+    let intPart = "", decPart = "";
+    if (hasComma) {
+     const split = raw.split(",");
+     intPart = split[0].replace(/[^\d]/g, "");
+     decPart = split.slice(1).join("").replace(/[^\d]/g, "").slice(0, 2);
+    } else {
+     intPart = raw.replace(/[^\d]/g, "");
+    }
+    intPart = intPart.replace(/^0+(?=\d)/, "");
+    const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    const next = (neg ? "-" : "") + formattedInt + (hasComma ? "," + decPart : "");
+    if (el.value !== next) {
+     const selStart = el.selectionStart || raw.length;
+     const diff = next.length - raw.length;
+     el.value = next;
+     try {
+      const pos = Math.max(0, Math.min(next.length, selStart + diff));
+      el.setSelectionRange(pos, pos);
+     } catch (_) {}
+    }
+   }
+
+   function setNominalInputValue(el, val) {
+    if (!el) return;
+    if (val === "" || val === null || val === undefined) { el.value = ""; return; }
+    el.value = formatRibuanInput(val);
+   }
+
+   document.addEventListener("input", (e) => {
+    const t = e.target;
+    if (t && t.matches && t.matches('input[data-nominal="1"]')) {
+     formatInputNominalEl(t);
+    }
+   }, true);
 
    function normalisasiScopeDiskon(scope) {
     const s = String(scope || "").trim().toLowerCase();
@@ -3838,9 +3897,9 @@
      document.getElementById("cross-gratis-qty").value = r.gratisQty || 1;
     }
     const nilaiEl = document.getElementById("nilai-diskon");
-    if (nilaiEl) nilaiEl.value = r.jenis === "persen" ? (r.nilai ? String(r.nilai).replace(".", ",") : "") : (r.nilai || "");
+    if (nilaiEl) { if (r.jenis === "persen") nilaiEl.value = r.nilai ? String(r.nilai).replace(".", ",") : ""; else setNominalInputValue(nilaiEl, r.nilai || ""); }
     const maxEl = document.getElementById("diskon-max-nominal");
-    if (maxEl) maxEl.value = r.maxNominal && Number(r.maxNominal) > 0 ? r.maxNominal : "";
+    if (maxEl) setNominalInputValue(maxEl, r.maxNominal && Number(r.maxNominal) > 0 ? r.maxNominal : "");
     const expVal = r.berlakuSampai || r.expiresAt || "";
     const hasExpiry = parseDiskonExpiryMs(expVal) !== null;
     toggleDiskonExpiryInput(hasExpiry);
@@ -3926,8 +3985,8 @@
     document.getElementById("prod-nama").value = p.nama;
     const bcEl = document.getElementById("prod-barcode"); if (bcEl) bcEl.value = p.barcode || "";
     renderSelectKategoriProduk(normalisasiKategoriProduk(p.kategori));
-    document.getElementById("prod-harga").value = p.harga;
-    document.getElementById("prod-modal").value = p.modal;
+    setNominalInputValue(document.getElementById("prod-harga"), p.harga);
+    setNominalInputValue(document.getElementById("prod-modal"), p.modal);
     document.getElementById("prod-stok").value = p.stok;
     document.getElementById("btn-simpan-produk").textContent = "Simpan Perubahan Produk";
     document.getElementById("btn-batal-edit-produk").style.display = "inline-flex";
@@ -4600,7 +4659,7 @@
    }
    function onPilihHutangChange() {
     const h = hutangList[Number(document.getElementById("pilih-hutang-catat").value)]; if (!h) return;
-    document.getElementById("nama-hutang-catat").value = h.nama; document.getElementById("nom-catat").value = h.sisa;
+    document.getElementById("nama-hutang-catat").value = h.nama; setNominalInputValue(document.getElementById("nom-catat"), h.sisa);
    }
    function isiLunasiSisaHutang() { onPilihHutangChange(); }
    function togglePinVisibility() { const i = document.getElementById("input-pin"), b = document.getElementById("btn-toggle-pin"); const show = i.type === "password"; i.type = show ? "text" : "password"; b.textContent = show ? "Sembunyikan PIN" : "Tampilkan PIN"; }
@@ -4679,10 +4738,10 @@
     const cocok = hutangList.filter((h) => (h.nama || "").toLowerCase() === q);
     if (cocok.length) { box.innerHTML = `<b>${escapeHtml(cocok[0].nama)} masih punya hutang: ${formatRp(cocok.reduce((s, x) => s + (Number(x.sisa) || 0), 0))}</b>`; box.style.display = "block"; } else box.style.display = "none";
    }
-   function setBayarPas() { document.getElementById("uang-bayar").value = hitungTotalKeranjang().totalAkhir; hitungKembalian(); }
-   function tambahBayar(n) { const el = document.getElementById("uang-bayar"); el.value = parseNominalId(el.value) + n; hitungKembalian(); }
+   function setBayarPas() { setNominalInputValue(document.getElementById("uang-bayar"), hitungTotalKeranjang().totalAkhir); hitungKembalian(); }
+   function tambahBayar(n) { const el = document.getElementById("uang-bayar"); setNominalInputValue(el, parseNominalId(el.value) + n); hitungKembalian(); }
    function resetBayar() { document.getElementById("uang-bayar").value = ""; hitungKembalian(); }
-   function tambahNominalCatat(n) { const el = document.getElementById("nom-catat"); el.value = parseNominalId(el.value) + n; }
+   function tambahNominalCatat(n) { const el = document.getElementById("nom-catat"); setNominalInputValue(el, parseNominalId(el.value) + n); }
    function resetNominalCatat() { document.getElementById("nom-catat").value = ""; }
    function tambahStokAwal(n) { const el = document.getElementById("prod-stok"); el.value = (Number(el.value) || 0) + n; }
    function resetStokAwal() { document.getElementById("prod-stok").value = ""; }
@@ -5844,7 +5903,7 @@
      const ketEl = document.getElementById("ket-catat");
      const nomEl = document.getElementById("nom-catat");
      if (ketEl) ketEl.value = tx.keterangan || "";
-     if (nomEl) nomEl.value = nominalDefault;
+     if (nomEl) setNominalInputValue(nomEl, nominalDefault);
      const btnSimpan = document.getElementById("btn-simpan-catat");
      if (btnSimpan) {
       btnSimpan.dataset.editSeq = String(seq);
@@ -5861,7 +5920,7 @@
       <label class="kasir-mt-0">Keterangan</label>
       <input type="text" id="edit-tx-ket" value="${escapeHtml(tx.keterangan || "")}" />
       <label>Nominal (Rp)</label>
-      <input type="number" id="edit-tx-nom" value="${nominalDefault}" min="0" />
+      <input type="text" inputmode="decimal" id="edit-tx-nom" data-nominal="1" value="${formatRibuanInput(nominalDefault)}" />
       <label>Metode Pembayaran</label>
       <select id="edit-tx-metode">
        <option value="Tunai" ${metodeDefault === "Tunai" ? "selected" : ""}>Tunai</option>
@@ -5990,7 +6049,7 @@
     document.getElementById("wrap-opsi-cicil-input").style.display = isCicil ? "block" : "none";
     const nomInp = document.getElementById("opsi-hutang-nominal");
     if (nomInp) {
-     nomInp.value = isCicil ? "" : String(Number(h.sisa) || 0);
+     setNominalInputValue(nomInp, isCicil ? "" : (Number(h.sisa) || 0));
      if (isCicil) setTimeout(() => nomInp.focus(), 60);
     }
     onMetodeOpsiHutangChange();
@@ -6099,14 +6158,14 @@
     document.getElementById("bayar-antrian-info").innerHTML = `<span class="antrian-total-label">Total Tagihan</span><span class="antrian-total-val">${formatRp(total)}</span>`;
     renderDaftarProdukBayarAntrian(o);
     document.getElementById("bayar-antrian-nama").value = o.atasNama || "";
-    document.getElementById("bayar-antrian-uang").value = total || 0;
+    setNominalInputValue(document.getElementById("bayar-antrian-uang"), total || 0);
     document.getElementById("modal-bayar-antrian").style.display = "flex";
    }
    function tutupModalBayarAntrian() { document.getElementById("modal-bayar-antrian").style.display = "none"; orderAntrianBayarTarget = null; }
    function onMetodeBayarAntrianChange() { const m = document.getElementById("bayar-antrian-metode").value; renderQrisDanRekeningModal(m, "bayar-antrian-qris-box", "bayar-antrian-qris-preview", "bayar-antrian-rekening-box"); document.getElementById("bayar-antrian-hutang-wrap").style.display = m === "Hutang" ? "block" : "none"; document.getElementById("bayar-antrian-tunai-wrap").style.display = m === "Hutang" ? "none" : "block"; }
    function cekHutangAntrianNama() {}
-   function setBayarAntrianPas() { if (orderAntrianBayarTarget) { document.getElementById("bayar-antrian-uang").value = orderAntrianBayarTarget.totalAkhir || 0; hitungKembalianAntrian(); } }
-   function tambahBayarAntrian(n) { const el = document.getElementById("bayar-antrian-uang"); el.value = parseNominalId(el.value) + n; hitungKembalianAntrian(); }
+   function setBayarAntrianPas() { if (orderAntrianBayarTarget) { setNominalInputValue(document.getElementById("bayar-antrian-uang"), orderAntrianBayarTarget.totalAkhir || 0); hitungKembalianAntrian(); } }
+   function tambahBayarAntrian(n) { const el = document.getElementById("bayar-antrian-uang"); setNominalInputValue(el, parseNominalId(el.value) + n); hitungKembalianAntrian(); }
    function onKurangBayarAntrianChange() {
     const cb = document.getElementById("bayar-antrian-kurang-hutang");
     const metode = document.getElementById("bayar-antrian-metode")?.value || "Tunai";
