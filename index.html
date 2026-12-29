@@ -6107,7 +6107,13 @@ function normalisasiKategoriProduk(k) { return sanitizeKategoriProduk_(k); }
     renderDaftarStok();
     renderKeranjang();
     populateDiskonProdukSelect();
-    tutupDetailListPopup();
+     (function(){
+      const stokValEl = document.querySelector("#modal-detail-list .detail-popup-row:last-child .detail-popup-val");
+      if (stokValEl) stokValEl.textContent = String(stokBaru);
+      const qtyInp = document.getElementById("popup-ubah-stok-qty");
+      if (qtyInp) qtyInp.value = "";
+      if (typeof updatePreviewStokPopup === "function") updatePreviewStokPopup();
+     })();
     showToast(`Stok "${p.nama}" diperbarui: ${stokAwal} → ${stokBaru}`);
     await kirimKeSheet({ action: "restock_produk", id: p.id, tambahStok: deltaAktual }, true);
    }
