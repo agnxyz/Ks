@@ -4952,8 +4952,16 @@ window.addEventListener("resize", () => { if (typeof updateSyncStatusMarquee ===
     if (data.pengaturan && typeof data.pengaturan === "object") {
      const p = data.pengaturan;
      if (p.toko) { localStorage.setItem("pos_toko", p.toko); const j = document.getElementById("judul-toko"); if (j) j.textContent = p.toko; const it = document.getElementById("input-toko"); if (it) it.value = p.toko; }
-     if (p.alur_pesan === "makan_dulu" || p.alur_pesan === "bayar_dulu") { localStorage.setItem(ALUR_PESAN_KEY, p.alur_pesan); sinkronTampilanAlurKasir(); }
      if (p.mode_usaha === "sembako" || p.mode_usaha === "kuliner") { localStorage.setItem(MODE_USAHA_KEY, p.mode_usaha); terapkanModeUsahaUI(); }
+     if (p.alur_pesan === "makan_dulu" || p.alur_pesan === "bayar_dulu") {
+      const localAlur = localStorage.getItem(ALUR_PESAN_KEY);
+      const localMode = localStorage.getItem(MODE_USAHA_KEY);
+      const recentlySaved = (Date.now() - Number(window._lastSavedPengaturanAt || 0)) < 15000;
+      if (!recentlySaved || !localAlur || (localMode === (p.mode_usaha || localMode) && localAlur === p.alur_pesan)) {
+       localStorage.setItem(ALUR_PESAN_KEY, p.alur_pesan);
+      }
+      sinkronTampilanAlurKasir();
+     }
      const qrisSync = p.qris_url || p.qris_img || "";
      if (qrisSync) { localStorage.setItem("pos_qris_img", qrisSync); qrisTransaksiDataUrl = qrisSync; }
     }
@@ -5012,19 +5020,33 @@ window.addEventListener("resize", () => { if (typeof updateSyncStatusMarquee ===
    function getAlurPesan() { return localStorage.getItem(ALUR_PESAN_KEY) === "makan_dulu" ? "makan_dulu" : "bayar_dulu"; }
    function sinkronTampilanAlurKasir() {
     terapkanModeUsahaUI();
-    const alur = getModeUsaha() === "sembako" ? "bayar_dulu" : getAlurPesan();
+    const modeUsaha = getModeUsaha();
+    const alur = modeUsaha === "sembako" ? "bayar_dulu" : getAlurPesan();
     const btn = document.getElementById("btn-proses-kasir");
     if (!btn) return;
     const subtabsEl = document.getElementById("kasir-subtabs"), bayarFieldsEl = document.getElementById("kasir-bayar-fields");
+    const showBelumBayarSubtab = modeUsaha !== "sembako" && alur === "bayar_dulu";
+    if (subtabsEl) {
+     subtabsEl.style.display = showBelumBayarSubtab ? "flex" : "none";
+     subtabsEl.classList.toggle("kasir-hidden", !showBelumBayarSubtab);
+    }
+    if (!showBelumBayarSubtab) {
+     const bbSec = document.getElementById("subtab-kasir-belumbayar");
+     const orderSec = document.getElementById("subtab-kasir-order");
+     const btnBB = document.getElementById("btn-subtab-kasir-belumbayar");
+     const btnOrd = document.getElementById("btn-subtab-kasir-order");
+     if (bbSec) { bbSec.style.display = "none"; bbSec.classList.add("kasir-hidden"); }
+     if (orderSec) orderSec.style.display = "block";
+     if (btnBB) btnBB.classList.remove("active");
+     if (btnOrd) btnOrd.classList.add("active");
+    }
     if (alur === "bayar_dulu") {
-     if (subtabsEl) { subtabsEl.style.display = "flex"; subtabsEl.classList.remove("kasir-hidden"); }
      if (bayarFieldsEl) bayarFieldsEl.style.display = "block";
-     renderBelumBayarKasir(); onMetodeBayarChange();
+     if (showBelumBayarSubtab) renderBelumBayarKasir();
+     onMetodeBayarChange();
     } else {
-     if (subtabsEl) { subtabsEl.style.display = "none"; subtabsEl.classList.add("kasir-hidden"); }
      if (bayarFieldsEl) bayarFieldsEl.style.display = "none";
      btn.textContent = "Kirim Pesanan ke Antrian Koki";
-     gantiSubTabKasir("order");
     }
    }
    function gantiSubTabKasir(sub) {
@@ -5242,9 +5264,62 @@ window.addEventListener("resize", () => { if (typeof updateSyncStatusMarquee ===
     const el = document.getElementById(id); if (!el) return;
     el.innerHTML = dataUrl ? `<img src="${dataUrl}" class="qris-preview-img" alt="QRIS">${isSetting ? `<div style="margin:16px"><button type="button" class="rp-chip clear" onclick="qrisSettingDraftDataUrl='';renderQrisPreview('qris-preview-setting','',true)">Hapus QRIS</button></div>` : ""}` : `<div style="font-size:11px; color:var(--muted);margin:16px;">Belum ada gambar QRIS.</div>`;
    }
-   async function handleBuktiHutangUpload(e) { const f = e.target.files?.[0]; if (f) { buktiHutangDataUrl = await compressImageToDataUrl(f, 640); renderBuktiHutangPreview(); } }
-   function renderBuktiHutangPreview() { const el = document.getElementById("hutang-bukti-preview"); if (el) el.innerHTML = buktiHutangDataUrl ? `<img src="${buktiHutangDataUrl}" class="qris-preview-img" alt="Bukti">` : ""; }
-   function pilihSumberBuktiHutang(m) { const inp = document.getElementById(m === "camera" ? "hutang-bukti-camera" : "hutang-bukti-file"); if (inp) { inp.value = ""; inp.click(); } }
+   function _ensureBuktiHutangBoxVisible_() {
+    const metode = document.getElementById("metode-bayar")?.value || "Tunai";
+    const box = document.getElementById("hutang-bukti-box");
+    if (box) {
+     box.classList.remove("kasir-hidden");
+     box.style.display = metode === "Hutang" ? "block" : "none";
+    }
+   }
+   async function handleBuktiHutangUpload(e) {
+    try {
+     const inp = e && e.target;
+     const f = inp && inp.files ? inp.files[0] : null;
+     if (!f) return;
+     if (f.type && !/^image\//i.test(f.type)) {
+      showToast("File bukti harus berupa gambar!");
+      return;
+     }
+     try {
+      buktiHutangDataUrl = await compressImageToDataUrl(f, 640);
+     } catch (_) {
+      buktiHutangDataUrl = await new Promise((resolve, reject) => {
+       const r = new FileReader();
+       r.onload = () => resolve(String(r.result || ""));
+       r.onerror = reject;
+       r.readAsDataURL(f);
+      });
+     }
+     _ensureBuktiHutangBoxVisible_();
+     renderBuktiHutangPreview();
+     showToast("Bukti foto hutang berhasil dipilih.");
+    } catch (_) {
+     showToast("Gagal memproses gambar bukti hutang.");
+    }
+   }
+   function renderBuktiHutangPreview() {
+    const el = document.getElementById("hutang-bukti-preview");
+    if (!el) return;
+    el.innerHTML = buktiHutangDataUrl
+     ? `<img src="${buktiHutangDataUrl}" class="qris-preview-img" alt="Bukti"><div class="kasir-mt-6"><button type="button" class="rp-chip clear" onclick="hapusBuktiHutang()">Hapus Foto</button></div>`
+     : "";
+   }
+   function pilihSumberBuktiHutang(m) {
+    _ensureBuktiHutangBoxVisible_();
+    const isCam = m === "camera";
+    let inp = document.getElementById(isCam ? "hutang-bukti-camera" : "hutang-bukti-file");
+    if (!inp) inp = document.getElementById(isCam ? "hutang-bukti-file" : "hutang-bukti-camera");
+    if (!inp) { showToast("Input bukti hutang tidak ditemukan."); return; }
+    try { inp.value = ""; } catch (_) {}
+    if (isCam && !inp.getAttribute("capture")) inp.setAttribute("capture", "environment");
+    try {
+     inp.click();
+    } catch (_) {
+     const fallback = document.getElementById("hutang-bukti-file");
+     if (fallback && fallback !== inp) { try { fallback.value = ""; fallback.click(); } catch (__) {} }
+    }
+   }
    function hapusBuktiHutang() { buktiHutangDataUrl = ""; renderBuktiHutangPreview(); }
    function renderRekomendasiHutang() {
     const box = document.getElementById("rekomendasi-hutang-box"), listEl = document.getElementById("rekomendasi-hutang-list"), metodeEl = document.getElementById("metode-bayar"), namaEl = document.getElementById("atas-nama");
@@ -5277,9 +5352,16 @@ window.addEventListener("resize", () => { if (typeof updateSyncStatusMarquee ===
     const metode = document.getElementById("metode-bayar").value;
     renderQrisDanRekeningModal(metode, "qris-box", "qris-preview-kasir", "rekening-popup-box");
     const isHutang = metode === "Hutang";
-    document.getElementById("bayar-tunai-wrap").style.display = isHutang ? "none" : "block";
-    document.getElementById("hutang-bukti-box").style.display = isHutang ? "block" : "none";
-    document.getElementById("btn-proses-kasir").textContent = isHutang ? "Catat Hutang Atas Nama & Buat Struk" : "Bayar, Catat & Buat Struk";
+    const tunaiWrap = document.getElementById("bayar-tunai-wrap");
+    const buktiBox = document.getElementById("hutang-bukti-box");
+    const btnProses = document.getElementById("btn-proses-kasir");
+    if (tunaiWrap) tunaiWrap.style.display = isHutang ? "none" : "block";
+    if (buktiBox) {
+     buktiBox.classList.remove("kasir-hidden");
+     buktiBox.style.display = isHutang ? "block" : "none";
+    }
+    if (isHutang) renderBuktiHutangPreview();
+    if (btnProses) btnProses.textContent = isHutang ? "Catat Hutang Atas Nama & Buat Struk" : "Bayar, Catat & Buat Struk";
     if (isHutang) { renderRekomendasiHutang(); cekHutangNama(); }
    }
    function cekHutangNama() {
@@ -5428,7 +5510,10 @@ window.addEventListener("resize", () => { if (typeof updateSyncStatusMarquee ===
     const modeVal = document.getElementById("input-mode-usaha")?.value || "kuliner"; localStorage.setItem(MODE_USAHA_KEY, modeVal);
     const scanSkuVal = document.getElementById("input-scan-sku-aktif")?.value === "nonaktif" ? "nonaktif" : "aktif"; localStorage.setItem(SCAN_SKU_AKTIF_KEY, scanSkuVal);
     terapkanScanSkuUI();
-    const alurVal = modeVal === "sembako" ? "bayar_dulu" : (document.getElementById("input-alur-pesan")?.value || "bayar_dulu"); localStorage.setItem(ALUR_PESAN_KEY, alurVal);
+    const alurSelectVal = document.getElementById("input-alur-pesan")?.value || getAlurPesan() || "bayar_dulu";
+    const alurVal = modeVal === "sembako" ? "bayar_dulu" : alurSelectVal;
+    localStorage.setItem(ALUR_PESAN_KEY, alurVal);
+    window._lastSavedPengaturanAt = Date.now();
     sinkronTampilanAlurKasir();
     if (qrisSettingDraftDataUrl) { localStorage.setItem("pos_qris_img", qrisSettingDraftDataUrl); qrisTransaksiDataUrl = qrisSettingDraftDataUrl; } else { localStorage.removeItem("pos_qris_img"); qrisTransaksiDataUrl = ""; }
     localStorage.setItem("pos_pin", pin);
@@ -5751,10 +5836,10 @@ function normalisasiKategoriProduk(k) { return sanitizeKategoriProduk_(k); }
    async function handleBuktiHutangAntrianUpload(e) {
     const f = e.target && e.target.files ? e.target.files[0] : null;
     if (!f) return;
-    const dataUrl = await compressImageToDataUrl(f, 640);
+    const dataUrl = await compressImageToDataUrl(f, 640, 0.72);
     if (typeof buktiHutangAntrianDataUrl !== "undefined") buktiHutangAntrianDataUrl = dataUrl;
     const p = document.getElementById("bayar-antrian-bukti-preview");
-    if (p) p.innerHTML = `<img src="${dataUrl}" class="qris-preview-img" alt="Bukti"><div class="kasir-mt-6"><button type="button" class="rp-chip clear" onclick="hapusBuktiHutangAntrian()">Hapus Foto</button></div>`;
+    if (p) p.innerHTML = `<div class="qris-preview-item"><img src="${dataUrl}" alt="Bukti" /><button type="button" class="btn-del-tx" onclick="hapusBuktiHutangAntrian()">Hapus</button></div>`;
    }
 
    function pilihSumberBuktiKurangAntrian(m) { const inp = document.getElementById(m === "camera" ? "bayar-antrian-kurang-bukti-camera" : "bayar-antrian-kurang-bukti-file"); if (inp) { inp.value = ""; inp.click(); } }
