@@ -4073,6 +4073,7 @@ function simpanDraftWebAppUrl_(val) {
    }
    function simpanAturanDiskonLokal() { try { localStorage.setItem(DISKON_RULES_KEY, JSON.stringify(diskonRules)); } catch (_) {} }
    function gantiSubTabProduk(sub) {
+    try { localStorage.setItem("pos_active_subtab_produk", sub); } catch (_) {}
     const isDiskon = sub === "diskon";
     const isDaftarDiskon = sub === "daftar_diskon";
     const isDaftar = sub === "daftar";
@@ -4826,6 +4827,7 @@ window.addEventListener("resize", () => { if (typeof updateSyncStatusMarquee ===
    }
 
    function gantiSubTabLaporan(sub) {
+    try { localStorage.setItem("pos_active_subtab_laporan", sub); } catch (_) {}
     const isProduk = sub === "produk";
     const ringkasanEl = document.getElementById("subtab-laporan-ringkasan");
     const produkEl = document.getElementById("subtab-laporan-produk");
@@ -5014,6 +5016,7 @@ window.addEventListener("resize", () => { if (typeof updateSyncStatusMarquee ===
     }
    }
    function gantiSubTabKasir(sub) {
+    try { localStorage.setItem("pos_active_subtab_kasir", sub); } catch (_) {}
     const isBB = sub === "belumbayar";
     document.getElementById("subtab-kasir-order").style.display = isBB ? "none" : "block";
     document.getElementById("subtab-kasir-belumbayar").style.display = isBB ? "block" : "none";
@@ -5283,6 +5286,7 @@ window.addEventListener("resize", () => { if (typeof updateSyncStatusMarquee ===
    function resetStokAwal() { document.getElementById("prod-stok").value = ""; }
    const SETTING_PANELS = [["drop-toko", "chev-toko"], ["drop-qris", "chev-qris"], ["drop-rekening", "chev-rekening"], ["drop-kategori", "chev-kategori"], ["drop-urutan-produk", "chev-urutan-produk"], ["menu-ubah-pin-panel", "chev-pin"], ["menu-reset-panel", "chev-reset"]];
    function gantiSubTabPengaturan(tabName) {
+    try { localStorage.setItem("pos_active_subtab_pengaturan", tabName); } catch (_) {}
     if (tabName === "qris" || tabName === "rekening") tabName = "pembayaran";
     if (tabName === "urutan") tabName = "toko";
     const tabs = ["toko", "pembayaran", "pin", "reset"];
@@ -7332,6 +7336,7 @@ window.addEventListener("DOMContentLoaded", () => {
      if (typeof setGambarProdukForm === "function") setGambarProdukForm(document.getElementById("prod-gambar-data")?.value || "");
   
    function gantiSubtabCatat(mode, btn) {
+    try { localStorage.setItem("pos_active_subtab_catat", mode); } catch (_) {}
     const pForm = document.getElementById("subtab-catat-form");
     const pDaftar = document.getElementById("subtab-catat-daftar");
     const bForm = document.getElementById("btn-subtab-catat-form");
@@ -7479,6 +7484,39 @@ window.addEventListener("DOMContentLoaded", () => {
      e.stopPropagation();
      holdTriggered = false;
     }, true);
+   })();
+
+  
+   (function restoreLastOpenedPageOnLoad() {
+    function runRestore() {
+     try {
+      const lastSubKasir = localStorage.getItem("pos_active_subtab_kasir");
+      if (lastSubKasir && typeof gantiSubTabKasir === "function") gantiSubTabKasir(lastSubKasir);
+
+      const lastSubCatat = localStorage.getItem("pos_active_subtab_catat");
+      if (lastSubCatat && typeof gantiSubtabCatat === "function") gantiSubtabCatat(lastSubCatat);
+
+      const lastSubLaporan = localStorage.getItem("pos_active_subtab_laporan");
+      if (lastSubLaporan && typeof gantiSubTabLaporan === "function") gantiSubTabLaporan(lastSubLaporan);
+
+      const lastSubProduk = localStorage.getItem("pos_active_subtab_produk");
+      if (lastSubProduk && typeof gantiSubTabProduk === "function") gantiSubTabProduk(lastSubProduk);
+
+      const lastSubPengaturan = localStorage.getItem("pos_active_subtab_pengaturan");
+      if (lastSubPengaturan && typeof gantiSubTabPengaturan === "function") gantiSubTabPengaturan(lastSubPengaturan);
+
+      const lastTab = localStorage.getItem("pos_active_tab");
+      if (lastTab && typeof gantiTab === "function") {
+       const btn = document.querySelector(`.tabs .tab-btn[onclick*="'${lastTab}'"]`) || document.querySelector(`.tabs .tab-btn[onclick*='"${lastTab}"']`);
+       if (document.getElementById("tab-" + lastTab)) gantiTab(lastTab, btn || undefined);
+      }
+     } catch (_) {}
+    }
+    if (document.readyState === "loading") {
+     document.addEventListener("DOMContentLoaded", () => setTimeout(runRestore, 0));
+    } else {
+     setTimeout(runRestore, 0);
+    }
    })();
 
   </script>
