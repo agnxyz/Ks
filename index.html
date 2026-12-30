@@ -2,6 +2,7 @@
 <!doctype html>
 <html lang="id">
  <head>
+  <script>document.documentElement.classList.add("pos-booting");</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Kasir POS & Pembukuan Usaha</title>
@@ -2589,7 +2590,7 @@
 .subtab-bar-scroll,
 .pengaturan-subtabs-bar,
 .kasir-subtabs-bar {
-  display: flex !important;
+  display: flex;
   flex-wrap: nowrap !important;
   scrollbar-width: none !important;
   -webkit-overflow-scrolling: touch !important;
@@ -2655,7 +2656,7 @@
 .subtab-bar,
 .subtab-bar-scroll,
 .pengaturan-subtabs-bar {
-  display: flex !important;
+  display: flex;
   flex-wrap: nowrap !important;
   align-items: center !important;
   gap: 6px !important;
@@ -2761,10 +2762,9 @@
   text-overflow: ellipsis !important;
 }
 
-/* Suppress tab/slide transitions during initial page restore so refresh has no flicker */
-html.no-restore-anim *,
-html.no-restore-anim *::before,
-html.no-restore-anim *::after {
+#kasir-subtabs[style*="display: none"], #kasir-subtabs.kasir-hidden { display: none !important; }
+
+html.pos-booting *, html.pos-booting *::before, html.pos-booting *::after {
   transition: none !important;
   animation: none !important;
   scroll-behavior: auto !important;
@@ -5016,16 +5016,12 @@ window.addEventListener("resize", () => { if (typeof updateSyncStatusMarquee ===
     const btn = document.getElementById("btn-proses-kasir");
     if (!btn) return;
     const subtabsEl = document.getElementById("kasir-subtabs"), bayarFieldsEl = document.getElementById("kasir-bayar-fields");
-    const btnBB = document.getElementById("btn-subtab-kasir-belumbayar");
     if (alur === "bayar_dulu") {
-     if (subtabsEl) subtabsEl.style.display = "flex";
-     if (btnBB) btnBB.style.display = "";
+     if (subtabsEl) { subtabsEl.style.display = "flex"; subtabsEl.classList.remove("kasir-hidden"); }
      if (bayarFieldsEl) bayarFieldsEl.style.display = "block";
-     renderBelumBayarKasir();
-     onMetodeBayarChange();
+     renderBelumBayarKasir(); onMetodeBayarChange();
     } else {
-     if (subtabsEl) subtabsEl.style.display = "none";
-     if (btnBB) btnBB.style.display = "none";
+     if (subtabsEl) { subtabsEl.style.display = "none"; subtabsEl.classList.add("kasir-hidden"); }
      if (bayarFieldsEl) bayarFieldsEl.style.display = "none";
      btn.textContent = "Kirim Pesanan ke Antrian Koki";
      gantiSubTabKasir("order");
@@ -5742,34 +5738,29 @@ function normalisasiKategoriProduk(k) { return sanitizeKategoriProduk_(k); }
    function renderBuktiKurangBayarPreview() { const el = document.getElementById("kurang-bayar-bukti-preview"); if (el) el.innerHTML = buktiKurangBayarDataUrl ? `<img src="${buktiKurangBayarDataUrl}" class="qris-preview-img" alt="Bukti Kurang Bayar"><div class="kasir-mt-6"><button type="button" class="rp-chip clear" onclick="hapusBuktiKurangBayar()">Hapus Foto</button></div>` : ""; }
    function hapusBuktiKurangBayar() { buktiKurangBayarDataUrl = ""; renderBuktiKurangBayarPreview(); }
 
-   function pilihSumberBuktiKurangAntrian(m) { const inp = document.getElementById(m === "camera" ? "bayar-antrian-kurang-bukti-camera" : "bayar-antrian-kurang-bukti-file"); if (inp) { inp.value = ""; inp.click(); } }
-   async function handleBuktiKurangAntrianUpload(e) { const f = e.target.files?.[0]; if (f) { buktiKurangAntrianDataUrl = await compressImageToDataUrl(f, 640); renderBuktiKurangAntrianPreview(); } }
-   function renderBuktiKurangAntrianPreview() { const el = document.getElementById("bayar-antrian-kurang-bukti-preview"); if (el) el.innerHTML = buktiKurangAntrianDataUrl ? `<img src="${buktiKurangAntrianDataUrl}" class="qris-preview-img" alt="Bukti Kurang Bayar Antrian"><div class="kasir-mt-6"><button type="button" class="rp-chip clear" onclick="hapusBuktiKurangAntrian()">Hapus Foto</button></div>` : ""; }
-   function hapusBuktiKurangAntrian() { buktiKurangAntrianDataUrl = ""; renderBuktiKurangAntrianPreview(); }
+   
    function pilihSumberBuktiHutangAntrian(m) {
     const inp = document.getElementById(m === "camera" ? "bayar-antrian-bukti-camera" : "bayar-antrian-bukti-file");
     if (inp) { inp.value = ""; inp.click(); }
    }
-   async function handleBuktiHutangAntrianUpload(e) {
-    const f = e && e.target && e.target.files ? e.target.files[0] : null;
-    if (f) {
-     buktiHutangAntrianDataUrl = await compressImageToDataUrl(f, 640);
-     renderBuktiHutangAntrianPreview();
-    }
-   }
-   function renderBuktiHutangAntrianPreview() {
-    const el = document.getElementById("bayar-antrian-bukti-preview");
-    if (el) {
-     el.innerHTML = buktiHutangAntrianDataUrl
-      ? `<img src="${buktiHutangAntrianDataUrl}" class="qris-preview-img" alt="Bukti Hutang"><div class="kasir-mt-6"><button type="button" class="rp-chip clear" onclick="hapusBuktiHutangAntrian()">Hapus Foto</button></div>`
-      : "";
-    }
-   }
    function hapusBuktiHutangAntrian() {
-    buktiHutangAntrianDataUrl = "";
-    renderBuktiHutangAntrianPreview();
+    if (typeof buktiHutangAntrianDataUrl !== "undefined") buktiHutangAntrianDataUrl = "";
+    const p = document.getElementById("bayar-antrian-bukti-preview");
+    if (p) p.innerHTML = "";
+   }
+   async function handleBuktiHutangAntrianUpload(e) {
+    const f = e.target && e.target.files ? e.target.files[0] : null;
+    if (!f) return;
+    const dataUrl = await compressImageToDataUrl(f, 640);
+    if (typeof buktiHutangAntrianDataUrl !== "undefined") buktiHutangAntrianDataUrl = dataUrl;
+    const p = document.getElementById("bayar-antrian-bukti-preview");
+    if (p) p.innerHTML = `<img src="${dataUrl}" class="qris-preview-img" alt="Bukti"><div class="kasir-mt-6"><button type="button" class="rp-chip clear" onclick="hapusBuktiHutangAntrian()">Hapus Foto</button></div>`;
    }
 
+   function pilihSumberBuktiKurangAntrian(m) { const inp = document.getElementById(m === "camera" ? "bayar-antrian-kurang-bukti-camera" : "bayar-antrian-kurang-bukti-file"); if (inp) { inp.value = ""; inp.click(); } }
+   async function handleBuktiKurangAntrianUpload(e) { const f = e.target.files?.[0]; if (f) { buktiKurangAntrianDataUrl = await compressImageToDataUrl(f, 640); renderBuktiKurangAntrianPreview(); } }
+   function renderBuktiKurangAntrianPreview() { const el = document.getElementById("bayar-antrian-kurang-bukti-preview"); if (el) el.innerHTML = buktiKurangAntrianDataUrl ? `<img src="${buktiKurangAntrianDataUrl}" class="qris-preview-img" alt="Bukti Kurang Bayar Antrian"><div class="kasir-mt-6"><button type="button" class="rp-chip clear" onclick="hapusBuktiKurangAntrian()">Hapus Foto</button></div>` : ""; }
+   function hapusBuktiKurangAntrian() { buktiKurangAntrianDataUrl = ""; renderBuktiKurangAntrianPreview(); }
 
    function pilihSumberBuktiOpsiHutang(m) { const inp = document.getElementById(m === "camera" ? "opsi-hutang-bukti-camera" : "opsi-hutang-bukti-file"); if (inp) { inp.value = ""; inp.click(); } }
    async function handleBuktiOpsiHutangUpload(e) { const f = e.target.files?.[0]; if (f) { buktiOpsiHutangDataUrl = await compressImageToDataUrl(f, 640); renderBuktiOpsiHutangPreview(); } }
@@ -7528,16 +7519,10 @@ window.addEventListener("DOMContentLoaded", () => {
 
   
    (function restoreLastOpenedPageOnLoad() {
-    document.documentElement.classList.add("no-restore-anim");
     function runRestore() {
      try {
       const lastSubKasir = localStorage.getItem("pos_active_subtab_kasir");
-      const alur = (typeof getModeUsaha === "function" && getModeUsaha() === "sembako")
-       ? "bayar_dulu"
-       : (typeof getAlurPesan === "function" ? getAlurPesan() : "bayar_dulu");
-      if (lastSubKasir && typeof gantiSubTabKasir === "function") {
-       gantiSubTabKasir(alur === "bayar_dulu" ? lastSubKasir : "order");
-      }
+      if (lastSubKasir && typeof gantiSubTabKasir === "function") gantiSubTabKasir(lastSubKasir);
 
       const lastSubCatat = localStorage.getItem("pos_active_subtab_catat");
       if (lastSubCatat && typeof gantiSubtabCatat === "function") gantiSubtabCatat(lastSubCatat);
@@ -7557,14 +7542,15 @@ window.addEventListener("DOMContentLoaded", () => {
        if (document.getElementById("tab-" + lastTab)) gantiTab(lastTab, btn || undefined);
       }
      } catch (_) {}
-     requestAnimationFrame(() => {
-      document.documentElement.classList.remove("no-restore-anim");
-     });
     }
     if (document.readyState === "loading") {
-     document.addEventListener("DOMContentLoaded", runRestore, { once: true });
+     document.addEventListener("DOMContentLoaded", () => {
+      runRestore();
+      requestAnimationFrame(() => document.documentElement.classList.remove("pos-booting"));
+     });
     } else {
      runRestore();
+     requestAnimationFrame(() => document.documentElement.classList.remove("pos-booting"));
     }
    })();
 
