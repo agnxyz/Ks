@@ -1833,7 +1833,7 @@
    .kasir-detail-actions { margin-top: 12px; display: flex; flex-direction: column; gap: 8px }
    .kasir-detail-body { flex: 1; overflow-y: auto; padding-right: 2px }
    .kasir-grid-2-mt8 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px }
-   .kasir-hidden { display: none }
+   .kasir-hidden { display: none !important; }
    .antrian-items-box {
     background: #f8fafc;
     border: 1px solid var(--border);
@@ -2588,7 +2588,7 @@
 .subtab-bar,
 .subtab-bar-scroll,
 .pengaturan-subtabs-bar,
-.kasir-subtabs-bar {
+.kasir-subtabs-bar:not(.kasir-hidden) {
   display: flex !important;
   flex-wrap: nowrap !important;
   scrollbar-width: none !important;
@@ -2651,7 +2651,7 @@
 }
 
 /* Unified Sub-Tab Styling: Same size, height, padding, font-size, radius, no SVG */
-.kasir-subtabs-bar,
+.kasir-subtabs-bar:not(.kasir-hidden),
 .subtab-bar,
 .subtab-bar-scroll,
 .pengaturan-subtabs-bar {
@@ -2761,7 +2761,28 @@
   text-overflow: ellipsis !important;
 }
 </style>
- </head>
+ <script>
+(function(){
+  try {
+    var root = document.documentElement;
+    root.classList.add("app-booting");
+    var lastTab = localStorage.getItem("pos_active_tab");
+    if (lastTab) {
+      root.setAttribute("data-init-tab", lastTab);
+    }
+  } catch(e){}
+})();
+</script>
+<style>
+  html.app-booting * {
+    transition: none !important;
+    animation: none !important;
+  }
+  html.app-booting .section {
+    display: none !important;
+  }
+</style>
+</head>
  <body class="pin-locked">
   <!-- Popup URL Web App (muncul sebelum PIN jika URL belum terpasang) -->
   <div id="webapp-url-overlay" role="dialog" aria-modal="true" aria-labelledby="webapp-url-title">
@@ -5008,10 +5029,10 @@ window.addEventListener("resize", () => { if (typeof updateSyncStatusMarquee ===
     if (!btn) return;
     const subtabsEl = document.getElementById("kasir-subtabs"), bayarFieldsEl = document.getElementById("kasir-bayar-fields");
     if (alur === "makan_dulu") {
-     if (subtabsEl) subtabsEl.style.display = "flex"; if (bayarFieldsEl) bayarFieldsEl.style.display = "none";
+     if (subtabsEl) { subtabsEl.classList.remove("kasir-hidden"); subtabsEl.style.display = "flex"; } if (bayarFieldsEl) bayarFieldsEl.style.display = "none";
      btn.textContent = "Kirim Pesanan ke Antrian Koki"; renderBelumBayarKasir();
     } else {
-     if (subtabsEl) subtabsEl.style.display = "none"; if (bayarFieldsEl) bayarFieldsEl.style.display = "block";
+     if (subtabsEl) { subtabsEl.classList.add("kasir-hidden"); subtabsEl.style.display = "none"; } if (bayarFieldsEl) bayarFieldsEl.style.display = "block";
      gantiSubTabKasir("order"); onMetodeBayarChange();
     }
    }
@@ -5726,6 +5747,11 @@ function normalisasiKategoriProduk(k) { return sanitizeKategoriProduk_(k); }
    function renderBuktiKurangBayarPreview() { const el = document.getElementById("kurang-bayar-bukti-preview"); if (el) el.innerHTML = buktiKurangBayarDataUrl ? `<img src="${buktiKurangBayarDataUrl}" class="qris-preview-img" alt="Bukti Kurang Bayar"><div class="kasir-mt-6"><button type="button" class="rp-chip clear" onclick="hapusBuktiKurangBayar()">Hapus Foto</button></div>` : ""; }
    function hapusBuktiKurangBayar() { buktiKurangBayarDataUrl = ""; renderBuktiKurangBayarPreview(); }
 
+   
+   function pilihSumberBuktiHutangAntrian(m) {
+    const inp = document.getElementById(m === "camera" ? "bayar-antrian-bukti-camera" : "bayar-antrian-bukti-file");
+    if (inp) { inp.value = ""; inp.click(); }
+   }
    function pilihSumberBuktiKurangAntrian(m) { const inp = document.getElementById(m === "camera" ? "bayar-antrian-kurang-bukti-camera" : "bayar-antrian-kurang-bukti-file"); if (inp) { inp.value = ""; inp.click(); } }
    async function handleBuktiKurangAntrianUpload(e) { const f = e.target.files?.[0]; if (f) { buktiKurangAntrianDataUrl = await compressImageToDataUrl(f, 640); renderBuktiKurangAntrianPreview(); } }
    function renderBuktiKurangAntrianPreview() { const el = document.getElementById("bayar-antrian-kurang-bukti-preview"); if (el) el.innerHTML = buktiKurangAntrianDataUrl ? `<img src="${buktiKurangAntrianDataUrl}" class="qris-preview-img" alt="Bukti Kurang Bayar Antrian"><div class="kasir-mt-6"><button type="button" class="rp-chip clear" onclick="hapusBuktiKurangAntrian()">Hapus Foto</button></div>` : ""; }
@@ -7512,10 +7538,16 @@ window.addEventListener("DOMContentLoaded", () => {
       }
      } catch (_) {}
     }
+    function finishBoot() {
+     runRestore();
+     requestAnimationFrame(() => {
+      document.documentElement.classList.remove("app-booting");
+     });
+    }
     if (document.readyState === "loading") {
-     document.addEventListener("DOMContentLoaded", () => setTimeout(runRestore, 0));
+     document.addEventListener("DOMContentLoaded", finishBoot);
     } else {
-     setTimeout(runRestore, 0);
+     finishBoot();
     }
    })();
 
