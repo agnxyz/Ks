@@ -2,6 +2,7 @@
 <!doctype html>
 <html lang="id">
  <head>
+  <script>document.documentElement.classList.add("pos-booting");</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Kasir POS & Pembukuan Usaha</title>
@@ -1833,7 +1834,7 @@
    .kasir-detail-actions { margin-top: 12px; display: flex; flex-direction: column; gap: 8px }
    .kasir-detail-body { flex: 1; overflow-y: auto; padding-right: 2px }
    .kasir-grid-2-mt8 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px }
-   .kasir-hidden { display: none !important; }
+   .kasir-hidden { display: none }
    .antrian-items-box {
     background: #f8fafc;
     border: 1px solid var(--border);
@@ -2588,8 +2589,8 @@
 .subtab-bar,
 .subtab-bar-scroll,
 .pengaturan-subtabs-bar,
-.kasir-subtabs-bar:not(.kasir-hidden) {
-  display: flex !important;
+.kasir-subtabs-bar {
+  display: flex;
   flex-wrap: nowrap !important;
   scrollbar-width: none !important;
   -webkit-overflow-scrolling: touch !important;
@@ -2651,11 +2652,11 @@
 }
 
 /* Unified Sub-Tab Styling: Same size, height, padding, font-size, radius, no SVG */
-.kasir-subtabs-bar:not(.kasir-hidden),
+.kasir-subtabs-bar,
 .subtab-bar,
 .subtab-bar-scroll,
 .pengaturan-subtabs-bar {
-  display: flex !important;
+  display: flex;
   flex-wrap: nowrap !important;
   align-items: center !important;
   gap: 6px !important;
@@ -2760,29 +2761,16 @@
   overflow: hidden !important;
   text-overflow: ellipsis !important;
 }
+
+#kasir-subtabs[style*="display: none"], #kasir-subtabs.kasir-hidden { display: none !important; }
+
+html.pos-booting *, html.pos-booting *::before, html.pos-booting *::after {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}
 </style>
- <script>
-(function(){
-  try {
-    var root = document.documentElement;
-    root.classList.add("app-booting");
-    var lastTab = localStorage.getItem("pos_active_tab");
-    if (lastTab) {
-      root.setAttribute("data-init-tab", lastTab);
-    }
-  } catch(e){}
-})();
-</script>
-<style>
-  html.app-booting * {
-    transition: none !important;
-    animation: none !important;
-  }
-  html.app-booting .section {
-    display: none !important;
-  }
-</style>
-</head>
+ </head>
  <body class="pin-locked">
   <!-- Popup URL Web App (muncul sebelum PIN jika URL belum terpasang) -->
   <div id="webapp-url-overlay" role="dialog" aria-modal="true" aria-labelledby="webapp-url-title">
@@ -5028,12 +5016,15 @@ window.addEventListener("resize", () => { if (typeof updateSyncStatusMarquee ===
     const btn = document.getElementById("btn-proses-kasir");
     if (!btn) return;
     const subtabsEl = document.getElementById("kasir-subtabs"), bayarFieldsEl = document.getElementById("kasir-bayar-fields");
-    if (alur === "makan_dulu") {
-     if (subtabsEl) { subtabsEl.classList.remove("kasir-hidden"); subtabsEl.style.display = "flex"; } if (bayarFieldsEl) bayarFieldsEl.style.display = "none";
-     btn.textContent = "Kirim Pesanan ke Antrian Koki"; renderBelumBayarKasir();
+    if (alur === "bayar_dulu") {
+     if (subtabsEl) { subtabsEl.style.display = "flex"; subtabsEl.classList.remove("kasir-hidden"); }
+     if (bayarFieldsEl) bayarFieldsEl.style.display = "block";
+     renderBelumBayarKasir(); onMetodeBayarChange();
     } else {
-     if (subtabsEl) { subtabsEl.classList.add("kasir-hidden"); subtabsEl.style.display = "none"; } if (bayarFieldsEl) bayarFieldsEl.style.display = "block";
-     gantiSubTabKasir("order"); onMetodeBayarChange();
+     if (subtabsEl) { subtabsEl.style.display = "none"; subtabsEl.classList.add("kasir-hidden"); }
+     if (bayarFieldsEl) bayarFieldsEl.style.display = "none";
+     btn.textContent = "Kirim Pesanan ke Antrian Koki";
+     gantiSubTabKasir("order");
     }
    }
    function gantiSubTabKasir(sub) {
@@ -5752,6 +5743,20 @@ function normalisasiKategoriProduk(k) { return sanitizeKategoriProduk_(k); }
     const inp = document.getElementById(m === "camera" ? "bayar-antrian-bukti-camera" : "bayar-antrian-bukti-file");
     if (inp) { inp.value = ""; inp.click(); }
    }
+   function hapusBuktiHutangAntrian() {
+    if (typeof buktiHutangAntrianDataUrl !== "undefined") buktiHutangAntrianDataUrl = "";
+    const p = document.getElementById("bayar-antrian-bukti-preview");
+    if (p) p.innerHTML = "";
+   }
+   async function handleBuktiHutangAntrianUpload(e) {
+    const f = e.target && e.target.files ? e.target.files[0] : null;
+    if (!f) return;
+    const dataUrl = await compressImageToDataUrl(f, 640, 0.72);
+    if (typeof buktiHutangAntrianDataUrl !== "undefined") buktiHutangAntrianDataUrl = dataUrl;
+    const p = document.getElementById("bayar-antrian-bukti-preview");
+    if (p) p.innerHTML = `<div class="qris-preview-item"><img src="${dataUrl}" alt="Bukti" /><button type="button" class="btn-del-tx" onclick="hapusBuktiHutangAntrian()">Hapus</button></div>`;
+   }
+
    function pilihSumberBuktiKurangAntrian(m) { const inp = document.getElementById(m === "camera" ? "bayar-antrian-kurang-bukti-camera" : "bayar-antrian-kurang-bukti-file"); if (inp) { inp.value = ""; inp.click(); } }
    async function handleBuktiKurangAntrianUpload(e) { const f = e.target.files?.[0]; if (f) { buktiKurangAntrianDataUrl = await compressImageToDataUrl(f, 640); renderBuktiKurangAntrianPreview(); } }
    function renderBuktiKurangAntrianPreview() { const el = document.getElementById("bayar-antrian-kurang-bukti-preview"); if (el) el.innerHTML = buktiKurangAntrianDataUrl ? `<img src="${buktiKurangAntrianDataUrl}" class="qris-preview-img" alt="Bukti Kurang Bayar Antrian"><div class="kasir-mt-6"><button type="button" class="rp-chip clear" onclick="hapusBuktiKurangAntrian()">Hapus Foto</button></div>` : ""; }
@@ -7538,16 +7543,14 @@ window.addEventListener("DOMContentLoaded", () => {
       }
      } catch (_) {}
     }
-    function finishBoot() {
-     runRestore();
-     requestAnimationFrame(() => {
-      document.documentElement.classList.remove("app-booting");
-     });
-    }
     if (document.readyState === "loading") {
-     document.addEventListener("DOMContentLoaded", finishBoot);
+     document.addEventListener("DOMContentLoaded", () => {
+      runRestore();
+      requestAnimationFrame(() => document.documentElement.classList.remove("pos-booting"));
+     });
     } else {
-     finishBoot();
+     runRestore();
+     requestAnimationFrame(() => document.documentElement.classList.remove("pos-booting"));
     }
    })();
 
